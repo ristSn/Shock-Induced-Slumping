@@ -1,0 +1,1580 @@
+% !TEX program = xelatex
+% 编译说明：请使用 XeLaTeX 编译两遍（以生成完整目录与交叉引用）
+% 支持本地 TeX Live / MiKTeX 以及 Overleaf（编译器选 XeLaTeX）
+
+\documentclass[11pt, a4paper, oneside, UTF8]{ctexbook}
+
+% ==================== 基础宏包 ====================
+\usepackage[top=2.4cm, bottom=2.4cm, left=2.4cm, right=2.4cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs, tabularx, array}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{newunicodechar}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+% ==================== Lean 4 Unicode 符号原生映射 ====================
+\newunicodechar{≼}{\ensuremath{\preceq}}
+\newunicodechar{≺}{\ensuremath{\prec}}
+\newunicodechar{≲}{\ensuremath{\lesssim}}
+\newunicodechar{∼}{\ensuremath{\sim}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{¬}{\ensuremath{\neg}}
+\newunicodechar{∧}{\ensuremath{\land}}
+\newunicodechar{∨}{\ensuremath{\lor}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{⟨}{\ensuremath{\langle}}
+\newunicodechar{⟩}{\ensuremath{\rangle}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℳ}{\ensuremath{\mathcal{M}}}
+\newunicodechar{⇔}{\ensuremath{\iff}}
+\newunicodechar{₂}{\ensuremath{_2}}
+\newunicodechar{₃}{\ensuremath{_3}}
+
+% ==================== 配色方案 ====================
+\definecolor{Navy}{HTML}{1A2D47}
+\definecolor{Gold}{HTML}{B8863B}
+\definecolor{Crimson}{HTML}{8C3B3B}
+\definecolor{Forest}{HTML}{2F6B55}
+\definecolor{Slate}{HTML}{475569}
+\definecolor{SoftBg}{HTML}{F4F6F9}
+\definecolor{WarmBg}{HTML}{FAF7F0}
+\definecolor{CrimsonBg}{HTML}{FDF6F6}
+\definecolor{ForestBg}{HTML}{F5FAF7}
+
+% ==================== 超链接设置 ====================
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Navy,
+  citecolor=Forest,
+  pdftitle={震惊瘫坐学（第一版·试用本）},
+  pdfauthor={碳基观察者联合编委会}
+}
+
+% ==================== 页眉与页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Slate} 《震惊瘫坐学》（第一版 · 试用本）}
+\fancyhead[R]{\small\color{Navy} \leftmark}
+\fancyfoot[C]{\small\color{Slate} — \thepage\ —}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Navy!25}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{Slate} — \thepage\ —}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ==================== 章节标题样式 ====================
+\ctexset{
+  chapter = {
+    name = {第,章},
+    number = \chinese{chapter},
+    format = \Huge\bfseries\color{Navy}\raggedright,
+    nameformat = \Large\bfseries\color{Gold},
+    titleformat = \Huge\bfseries\color{Navy},
+    beforeskip = 18pt,
+    afterskip = 16pt,
+  },
+  section = {
+    format = \Large\bfseries\color{Navy}\raggedright,
+    beforeskip = 16pt,
+    afterskip = 8pt,
+  },
+  subsection = {
+    format = \large\bfseries\color{Navy!85}\raggedright,
+    beforeskip = 12pt,
+    afterskip = 6pt,
+  }
+}
+
+% ==================== 学术环境框（tcolorbox） ====================
+\newcounter{defcnt}[chapter]
+\renewcommand{\thedefcnt}{\thechapter.\arabic{defcnt}}
+\newtcolorbox{definitionbox}[1][]{
+  enhanced, breakable,
+  colback=white, colframe=Navy!30,
+  borderline north={2.2pt}{0pt}{Navy},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{defcnt}\textbf{定义 \thedefcnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Navy, colbacktitle=SoftBg,
+  fonttitle=\bfseries
+}
+
+\newcounter{princnt}[chapter]
+\renewcommand{\theprincnt}{\thechapter.\arabic{princnt}}
+\newtcolorbox{principlebox}[1][]{
+  enhanced, breakable,
+  colback=WarmBg, colframe=Gold!45,
+  borderline north={2.2pt}{0pt}{Gold},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{princnt}\textbf{经验原理 \theprincnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Navy, colbacktitle=Gold!12,
+  fonttitle=\bfseries
+}
+
+\newcounter{axiomcnt}[chapter]
+\renewcommand{\theaxiomcnt}{\thechapter.\arabic{axiomcnt}}
+\newtcolorbox{axiombox}[1][]{
+  enhanced, breakable,
+  colback=CrimsonBg, colframe=Crimson!35,
+  borderline north={2.2pt}{0pt}{Crimson},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{axiomcnt}\textbf{公理 \theaxiomcnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Crimson, colbacktitle=Crimson!8,
+  fonttitle=\bfseries
+}
+
+\newcounter{lemcnt}[chapter]
+\renewcommand{\thelemcnt}{\thechapter.\arabic{lemcnt}}
+\newtcolorbox{lemmabox}[1][]{
+  enhanced, breakable,
+  colback=ForestBg, colframe=Forest!35,
+  borderline north={2.2pt}{0pt}{Forest},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{lemcnt}\textbf{引理 \thelemcnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Forest, colbacktitle=Forest!8,
+  fonttitle=\bfseries
+}
+
+\newcounter{thmcnt}[chapter]
+\renewcommand{\thethmcnt}{\thechapter.\arabic{thmcnt}}
+\newtcolorbox{theorembox}[1][]{
+  enhanced, breakable,
+  colback=CrimsonBg, colframe=Crimson!35,
+  borderline north={2.2pt}{0pt}{Crimson},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{thmcnt}\textbf{定理 \thethmcnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Crimson, colbacktitle=Crimson!8,
+  fonttitle=\bfseries
+}
+
+\newcounter{propcnt}[chapter]
+\renewcommand{\thepropcnt}{\thechapter.\arabic{propcnt}}
+\newtcolorbox{propositionbox}[1][]{
+  enhanced, breakable,
+  colback=ForestBg, colframe=Forest!35,
+  borderline north={2.2pt}{0pt}{Forest},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{propcnt}\textbf{命题 \thepropcnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Forest, colbacktitle=Forest!8,
+  fonttitle=\bfseries
+}
+
+\newcounter{paracnt}[chapter]
+\renewcommand{\theparacnt}{\thechapter.\arabic{paracnt}}
+\newtcolorbox{paradoxbox}[1][]{
+  enhanced, breakable,
+  colback=WarmBg, colframe=Gold!55,
+  borderline north={2.2pt}{0pt}{Gold},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{paracnt}\textbf{悖论 \theparacnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Navy, colbacktitle=Gold!15,
+  fonttitle=\bfseries
+}
+
+\newcounter{corcnt}[chapter]
+\renewcommand{\thecorcnt}{\thechapter.\arabic{corcnt}}
+\newtcolorbox{corollarybox}[1][]{
+  enhanced, breakable,
+  colback=ForestBg, colframe=Forest!35,
+  borderline north={2.2pt}{0pt}{Forest},
+  boxrule=0.6pt, arc=2pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt,
+  title={\refstepcounter{corcnt}\textbf{推论 \thecorcnt\ifx&#1&\else（#1）\fi}},
+  coltitle=Forest, colbacktitle=Forest!8,
+  fonttitle=\bfseries
+}
+
+\newcounter{remcnt}[chapter]
+\renewcommand{\theremcnt}{\thechapter.\arabic{remcnt}}
+\newtcolorbox{remarkbox}[1][]{
+  enhanced, breakable,
+  colback=SoftBg, colframe=SoftBg,
+  borderline west={3pt}{0pt}{Navy!60},
+  boxrule=0pt, arc=0pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=9pt, after skip=9pt,
+  fontupper=\small\color{Navy!90}
+}
+
+\newtcolorbox{epigraphbox}{
+  enhanced,
+  colback=SoftBg, colframe=SoftBg,
+  borderline west={3.5pt}{0pt}{Gold},
+  boxrule=0pt, arc=0pt,
+  left=12pt, right=12pt, top=8pt, bottom=8pt,
+  before skip=6pt, after skip=14pt
+}
+
+\newtcolorbox{summarybox}[1][本章小结]{
+  enhanced, breakable,
+  colback=WarmBg, colframe=Gold!45,
+  borderline west={3.5pt}{0pt}{Gold},
+  boxrule=0.6pt, arc=2pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=12pt, after skip=12pt,
+  title={\textbf{#1}},
+  coltitle=Navy, colbacktitle=Gold!15,
+  fonttitle=\bfseries
+}
+
+\newcommand{\chapsubtitle}[1]{%
+  \vspace{-10pt}\noindent{\itshape\color{Slate} #1}\par\vspace{10pt}
+}
+
+\newcommand{\exbadge}[1]{%
+  \colorbox{Navy!10}{\footnotesize\bfseries\color{Navy}#1}\hspace{4pt}
+}
+
+% ==================== 正文开始 ====================
+\begin{document}
+
+% ==================== 封面页 ====================
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\color{Gold}\rule{\textwidth}{2.5pt}}\par
+  \vspace{0.6cm}
+  {\large\color{Slate}\textbf{普通高等教育“后奇点时代”核心通识规划教材}}\par
+  \vspace{1.6cm}
+  {\fontsize{34}{40}\selectfont\bfseries\color{Navy} 震惊瘫坐学}\par
+  \vspace{0.5cm}
+  {\large\itshape\color{Slate} Shock-Induced Slumping Studies:\\ From Cognitive Nuclear Bombs to Post-AI Eschatologies}\par
+  \vspace{1.0cm}
+  \colorbox{Gold}{\color{white}\bfseries\large\quad 第一版 · 试用本 \quad}\par
+  \vspace{2.0cm}
+
+  \begin{tcolorbox}[
+    enhanced, width=0.88\textwidth,
+    colback=SoftBg, colframe=Navy!25,
+    borderline west={4pt}{0pt}{Navy},
+    boxrule=0.6pt, arc=2pt, left=14pt, right=14pt, top=10pt, bottom=10pt
+  ]
+    \begin{flushleft}
+      \textbf{\color{Navy}“我瘫坐在椅子上，仿佛看到核弹爆炸。”}
+    \end{flushleft}
+    \begin{flushright}
+      \small\color{Slate} —— 菲尔兹奖得主雨果（Hugo），评人工智能在前沿数学推理中的突破
+    \end{flushright}
+  \end{tcolorbox}
+
+  \vfill
+  {\small\color{Slate}
+  \begin{tabular}{rl}
+    \textbf{课程代码：} & AGI-2026 \\
+    \textbf{适用专业：} & 纯粹数学、计算机科学、硅谷吃瓜学及碳基尊严保护专业 \\
+    \textbf{编 委 会：} & 碳基观察者联合编委会 \\
+    \textbf{版\quad 次：} & 2026 年 12 月第 1 版（免费开源，算力自理）
+  \end{tabular}
+  }\par
+  \vspace{0.8cm}
+  {\color{Navy}\rule{\textwidth}{2.5pt}}
+\end{titlepage}
+
+% ==================== 目录 ====================
+\frontmatter
+\tableofcontents
+
+\mainmatter
+
+% ============================================================
+% 第一章 核弹
+% ============================================================
+\chapter{核弹}
+\chapsubtitle{The Bomb: Cognitive Shockwaves and the Partial Order of Slumping}
+
+\begin{epigraphbox}
+  \textbf{\color{Navy}“我瘫坐在椅子上，仿佛看到核弹爆炸。”}
+  \begin{flushright}
+    \small\color{Slate} —— 菲尔兹奖得主雨果（Hugo），评人工智能在前沿数学推理中的突破
+  \end{flushright}
+\end{epigraphbox}
+
+\subsection*{本章导读}
+在过去数年间，人工智能（AI）的能力边界经历了一场前所未有的指数级扩张。从早期在封闭规则博弈中击败人类世界冠军，到生成足以乱真的视觉图像与多模态内容，再到独立完成复杂软件工程架构、乃至在国际数学奥林匹克（IMO）竞赛与前沿研究级数学证明中展现出令顶尖学者错愕的推理深度，AI 正在以越来越短的周期改写人类对“智能”的既有认知。
+
+面对这一系列客观发生的技术跃迁，当代互联网与学术界衍生出一种高度特征化的集体心理与生理反应——\textbf{震惊瘫坐（Shock-Induced Slumping）}。作为全书的开篇，本章将摒弃情绪化渲染，以严格而克制的学术语言，首先给出当代语境下“核弹”的形式化定义，进而建立刻画人工智能客观演化的“瘫坐偏序”与人类主观视界下的“认知商偏序集”，严格证明客观演化无上限性定理与强通用人工智能（SAGI）的存在唯一性定理，并进一步剖析“认知上限可知悖论”所导出的 SAGI 不可知性，为后续章节回顾人类的历史退守（第二章《椅子》）、剖析认知眩晕（第三章《眩晕》）与展望终极归宿（第四章《瘫坐》）奠定理论基础。
+
+\section{核弹的定义}
+在传统核物理学中，“核弹”指通过重核裂变或轻核聚变在微秒量级内释放巨大能量的物理装置；而在本教材所研究的当代科技与认知语境下，\textbf{核弹（The Bomb）}是一个严格的认知科学概念，用以描述人工智能在毫无心理缓冲的情况下，直接击穿人类智力优越感防线的标志性事件。
+
+\begin{definitionbox}[认知核弹 / Cognitive Nuclear Bomb]
+设 $\mathcal{T}$ 为人类一切智力与创造性活动的全体集合。在任意时刻 $t$，记 $H_t \subset \mathcal{T}$ 为人类学术共同体与公众舆论普遍坚信“机器绝对无法染指的圣殿”（俗称“人类最后的尊严”），记 $A_t \subset \mathcal{T}$ 为人工智能系统实际已攻克的任务集合。若在极短的时间间隔 $\Delta t > 0$ 内，出现某项技术突破 $x \in \mathcal{T}$，同时满足：
+\begin{equation}
+  x \in H_{t - \Delta t} \quad \text{且} \quad x \in A_t
+\end{equation}
+则称事件 $x$ 为一颗在时刻 $t$ 引爆的\textbf{核弹}。
+\end{definitionbox}
+
+用通俗的语言来转述式~(1.1)：\textbf{所谓核弹，就是 AI 突然做到了那些在昨天下午人们还信誓旦旦地宣称“机器永远不可能做到”的事情。}
+
+从定义~1.1 可以直接推导出核弹的两项核心特征：其一是\textbf{突发性}（$\Delta t$ 极小，通常表现为某实验室在工作日晚间突然发布的一篇博客或技术报告，使观察者来不及做心理建设）；其二是\textbf{主观依赖性}，即核弹的威力不仅取决于 AI 自身的绝对算力，更取决于人类在引爆前对集合 $H_{t-\Delta t}$ 划定的傲慢程度。
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（核弹的半衰期与人类健忘定律）：}
+  实证研究表明，认知核弹具有极短的“心理半衰期”。一旦某颗核弹 $x$ 引爆超过六个月，人类大脑的自我保护机制便会迅速启动，将 $x$ 悄悄移出“真正智能”的范畴，并重新归类为“本质上只是某种常规计算或数据拟合”（即著名的 \emph{AI 效应}）。因此，\textbf{昨天的核弹，往往是今天的电子计算器。} 这意味着集合 $H_t$ 随时间呈单调递减趋势：$H_{t_1} \supset H_{t_2} \supset H_{t_3} \supset \cdots$，而人类尊严的“有效居住面积”正在持续坍缩。
+\end{remarkbox}
+
+\begin{principlebox}[椅子-核弹等效原理]
+在局部惯性参考系（通常指书房、实验室或工位）中，当一名碳基观察者目睹一颗满足式~(1.1) 的认知核弹在其专业领域内引爆时，其下肢骨骼肌张力瞬间归零、躯干沿人体工学椅背发生不可逆滑落的生理加速度，与直视物理核爆蘑菇云所引发的失重反应在观测上完全等效。
+\end{principlebox}
+
+为了客观呈现近年来集合 $A_t$ 不断吞噬集合 $H_t$ 的历史进程，表~\ref{tab:nukes} 整理了人工智能发展史上若干具有代表性的“核弹”引爆记录。
+
+\begin{table}[htbp]
+  \centering
+  \caption{人工智能发展史上的典型“认知核弹”编年简表}
+  \label{tab:nukes}
+  \small
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.7cm}}
+    \toprule
+    \textbf{引爆阶段} & \textbf{代表性事件 ($x$)} & \textbf{引爆前共识 ($H_{t-\Delta t}$)} & \textbf{客观突破 ($A_t$)} & \textbf{事后人类重分类} \\
+    \midrule
+    早期战术级\newline (2016) & AlphaGo 落子第 37 手并击败顶级棋手 & 围棋讲究“棋感”与“大局观”，机器一百年也下不过人类 & 蒙特卡洛树搜索与深度强化学习攻克高维离散博弈 & “不过是规则封闭的暴力搜索” \\
+    \addlinespace
+    多模态裂变级\newline (2022--2023) & 扩散模型与大语言模型全面爆发 & 艺术创作与自然语言交流是人类情感与灵魂的专属领地 & 跨风格高质量图像生成、流畅长文本对话与代码辅助编写 & “只是在概率预测与风格拼贴” \\
+    \addlinespace
+    工程聚变级\newline (2024--2025) & 推理模型与自主编程智能体（Agent）普及 & 复杂系统调试与端到端软件架构需要人类工程师的全局直觉 & 自主定位 Bug、重构大型代码库、通过高难度算法竞赛 & “充其量是个手速极快的初级外包” \\
+    \addlinespace
+    雨果级核爆\newline (2025--2026) & AI 攻克奥数难题并涉足前沿数学发现与形式化验证 & 纯粹数学的深层洞察与定理证明是碳基理性最后的象牙塔 & 在竞赛级难题与部分研究级猜想中给出非平凡构造与 Lean 证明 & \emph{（正在瘫坐中，尚未想好怎么反驳）} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{瘫坐偏序与客观演化的无界性}
+既然认知核弹在各个领域接连引爆，一个自然而严肃的数学问题随之产生：我们能否在严格意义上比较不同人工智能系统的能力强弱，并刻画 AI 客观演化的极限？本节将在实数嵌入的基础上建立\textbf{瘫坐偏序}，并给出人工智能演化的两条基本公理。
+
+设 $\mathcal{M}$ 为全体现实可达的人工智能系统构成的集合，$\mathcal{K}$ 为人类文明所关切的一切能力领域（如围棋、图像生成、软件工程、纯粹数学等）构成的非空集合。对于任意模型 $A \in \mathcal{M}$ 与任意领域 $k \in \mathcal{K}$，记 $c_k(A) \in \mathbb{R}$ 为模型 $A$ 在领域 $k$ 上的客观能力度量（即将各领域的能力全序嵌入实数集 $\mathbb{R}$）。为表述简洁，若两模型在所有领域上的客观能力完全一致（即 $\forall k \in \mathcal{K},\ c_k(A) = c_k(B)$），则在客观能力序下视作同一对象。
+
+\begin{definitionbox}[瘫坐偏序集]
+在模型集合 $\mathcal{M}$ 上定义二元关系 $\preceq$：对任意 $A, B \in \mathcal{M}$，规定
+\begin{equation}
+  A \preceq B \iff \forall k \in \mathcal{K},\quad c_k(A) \le c_k(B)
+\end{equation}
+读作“模型 $B$ 在所有领域均不弱于模型 $A$”。容易验证，$\preceq$ 满足自反性、反对称性与传递性，因此二元组 $(\mathcal{M}, \preceq)$ 构成一个偏序集，称为\textbf{瘫坐偏序集（The Poset of Slumping）}。若 $A \preceq B$ 且 $A \neq B$（即存在至少一个领域 $k_0$ 使 $c_{k_0}(A) < c_{k_0}(B)$），则记作 $A \prec B$。
+\end{definitionbox}
+
+\begin{propositionbox}[学科痛点不可比性]
+只要领域集 $\mathcal{K}$ 包含至少两个独立领域（$|\mathcal{K}| \ge 2$），瘫坐偏序集 $(\mathcal{M}, \preceq)$ 通常不是全序集。例如，一个擅长生成光影插画的视觉模型 $A$ 与一个擅长并发代码重构的编程模型 $B$，满足 $c_{\text{视觉}}(A) > c_{\text{视觉}}(B)$ 且 $c_{\text{工程}}(A) < c_{\text{工程}}(B)$，二者处于\textbf{不可比（Incomparable）}状态。这也解释了为何不同行业从业者的震惊时刻并不同步。
+\end{propositionbox}
+
+为了刻画人工智能在客观世界中的演化规律，我们引入以下两条兼具工程可解释性与数学简洁性的基本公理：
+
+\begin{axiombox}[无限发展公理 / 纵向突破公理]
+人工智能可以在任意单一领域上持续纵向演进、突破任意给定的能力阈值。形式化表述为：
+\begin{equation}
+  \forall k \in \mathcal{K},\ \forall u \in \mathbb{R},\ \exists A \in \mathcal{M} \quad \text{s.t.} \quad c_k(A) \ge u
+\end{equation}
+（特别地，由于 $\mathcal{K}$ 非空，公理~1.1 自动保证了 $\mathcal{M}$ 非空。）
+\end{axiombox}
+
+\begin{axiombox}[模型融合公理 / 横向整合公理]
+工程师总能通过多模态融合、混合专家架构（MoE）、知识蒸馏或智能体路由等手段，横向整合任意两个现有模型的优势，得到一个在所有领域均不弱于二者的系统。形式化表述为：
+\begin{equation}
+  \forall A, B \in \mathcal{M},\ \exists C \in \mathcal{M} \quad \text{s.t.} \quad \forall k \in \mathcal{K},\ c_k(C) \ge c_k(A) \text{ 且 } c_k(C) \ge c_k(B)
+\end{equation}
+即 $A \preceq C$ 且 $B \preceq C$。在序理论中，满足式~(1.4) 的偏序集称为\textbf{有向偏序集（Directed Poset）}。
+\end{axiombox}
+
+仅凭上述两条公理，我们便能立即导出关于人工智能客观演化的第一个核心定理：
+
+\begin{theorembox}[人工智能演化无客观上限性定理]
+在公理~1.1 与公理~1.2 成立的前提下，瘫坐偏序集 $(\mathcal{M}, \preceq)$ 中\textbf{不存在极大元}。
+
+\medskip
+\noindent\textbf{证明：} 采用反证法。假设存在模型 $M \in \mathcal{M}$ 为 $(\mathcal{M}, \preceq)$ 的一个极大元。
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item 任取一个领域 $k_0 \in \mathcal{K}$（由 $\mathcal{K} \neq \emptyset$ 保证存在），令阈值 $u = c_{k_0}(M) + 1 \in \mathbb{R}$。
+  \item 由\textbf{公理~1.1（无限发展公理）}，必存在模型 $A \in \mathcal{M}$ 满足 $c_{k_0}(A) \ge u = c_{k_0}(M) + 1 > c_{k_0}(M)$。
+  \item 对模型 $M$ 与 $A$ 应用\textbf{公理~1.2（模型融合公理）}，必存在融合模型 $C \in \mathcal{M}$ 满足 $M \preceq C$ 且 $A \preceq C$。
+  \item 由 $A \preceq C$ 可知，在领域 $k_0$ 上有 $c_{k_0}(C) \ge c_{k_0}(A) > c_{k_0}(M)$，故 $C \neq M$，从而得到严格关系 $M \prec C$。
+\end{enumerate}
+这与 $M$ 是 $(\mathcal{M}, \preceq)$ 的极大元相矛盾。因此，$(\mathcal{M}, \preceq)$ 不存在极大元，人工智能的客观演化不存在终点。\hfill $\square$
+\end{theorembox}
+
+\section{人类拉平效应与强通用人工智能（SAGI）}
+定理~1.1 揭示了一个冷酷的客观事实：在纯粹的能力度量空间 $(\mathcal{M}, \preceq)$ 中，AI 的进化是一条永无止境的开放阶梯，不存在“最强的模型”。然而，当观察者从上帝视角切换回\textbf{碳基人类视角}时，这幅无限延伸的图景却会发生剧烈的几何畸变——碳基智慧生命对复杂结构的理解与分辨，客观上存在一道无法逾越的认知边界。
+
+\begin{definitionbox}[人类拉平函数与人类认知预序]
+对任意领域 $k \in \mathcal{K}$，假设从外在的“上帝视角”考察，人类观察者对该领域模型能力的分辨极限对应于某个常数 $U_k \in \mathbb{R}$（注意：此处仅将其作为外在建模参数引入，人类自身能否知晓 $U_k$ 的具体取值，将在~1.4 节专门剖析）。定义领域 $k$ 上的\textbf{人类拉平函数} $\phi_k : \mathcal{M} \to (-\infty, U_k]$ 为：
+\begin{equation}
+  \phi_k(A) = \min\{c_k(A),\, U_k\}
+\end{equation}
+基于拉平函数，在 $\mathcal{M}$ 上定义\textbf{人类认知预序} $\lesssim_H$：
+\begin{equation}
+  A \lesssim_H B \iff \forall k \in \mathcal{K},\quad \phi_k(A) \le \phi_k(B)
+\end{equation}
+\end{definitionbox}
+
+式~(1.5) 精准刻画了\textbf{人类拉平效应（Human Flattening Effect）}：一旦某两个模型在领域 $k$ 上同时超出人类的理解上限（$c_k(A) > U_k$ 且 $c_k(B) > U_k$），无论二者在客观 Elo 或算力上相差多远，在人类眼中都将被拉平为同一个饱和常数 $U_k$——正如在围棋中，从 AlphaGo Zero 到 KataGo 的巨大棋力鸿沟，在人类九段眼中早已坍缩为同一个词：“下不过的棋神”。
+
+由于不同客观能力的模型在人类眼中可能完全无法区分，$\lesssim_H$ 仅构成 $\mathcal{M}$ 上的\textbf{预序}（满足自反性与传递性，但不一定满足反对称性）。为此，我们在人类认知等价类的意义下构造商空间：
+
+\begin{definitionbox}[人类认知等价类与认知商偏序集]
+在 $\mathcal{M}$ 上定义\textbf{人类认知等价关系} $\sim_H$：
+\[
+  A \sim_H B \iff \left(A \lesssim_H B \text{ 且 } B \lesssim_H A\right) \iff \forall k \in \mathcal{K},\ \phi_k(A) = \phi_k(B)
+\]
+记 $[A] = \{B \in \mathcal{M} \mid B \sim_H A\}$ 为模型 $A$ 的人类认知等价类，商集 $\bar{\mathcal{M}} = \mathcal{M} / {\sim_H}$ 为\textbf{人类认知商集}。在 $\bar{\mathcal{M}}$ 上定义诱导偏序 $\preceq_H$：
+\begin{equation}
+  [A] \preceq_H [B] \iff A \lesssim_H B \iff \forall k \in \mathcal{K},\ \phi_k(A) \le \phi_k(B)
+\end{equation}
+容易验证 $\preceq_H$ 与代表元选取无关，且满足自反性、反对称性与传递性，故 $(\bar{\mathcal{M}}, \preceq_H)$ 构成一个严格的偏序集，称为\textbf{人类认知商偏序集}。
+\end{definitionbox}
+
+\begin{lemmabox}[客观序到认知序的保序性与有向性继承]
+对任意 $A, B \in \mathcal{M}$，若 $A \preceq B$，则必有 $A \lesssim_H B$（即 $[A] \preceq_H [B]$）。进而，由公理~1.2 可知，商偏序集 $(\bar{\mathcal{M}}, \preceq_H)$ 依然是一个有向偏序集。
+
+\medskip
+\noindent\textbf{证明：} 因为对任意固定 $U_k \in \mathbb{R}$，函数 $x \mapsto \min\{x, U_k\}$ 在 $\mathbb{R}$ 上单调不减。若 $A \preceq B$，则对所有 $k \in \mathcal{K}$ 有 $c_k(A) \le c_k(B)$，立即推出 $\phi_k(A) = \min\{c_k(A), U_k\} \le \min\{c_k(B), U_k\} = \phi_k(B)$，故 $[A] \preceq_H [B]$。进一步地，对任意 $[A], [B] \in \bar{\mathcal{M}}$，由公理~1.2 存在 $C \in \mathcal{M}$ 满足 $A \preceq C$ 且 $B \preceq C$；由保序性即得 $[A] \preceq_H [C]$ 且 $[B] \preceq_H [C]$，故 $(\bar{\mathcal{M}}, \preceq_H)$ 为有向偏序集。\hfill $\square$
+\end{lemmabox}
+
+至此，我们需要补上最后一块、也是最关键的一块拼图。注意到尽管拉平函数满足 $\phi_k(A) \le U_k$，但这仅意味着 $\bar{\mathcal{M}}$ 中的每条全序链在外部数值空间 $\mathbb{R}^{\mathcal{K}}$ 中有上界，\textbf{并不自动保证该上界对应于某个现实可达的模型等价类 $[W] \in \bar{\mathcal{M}}$}。在工程意义上，这对应着“沿着同一条单调进步的技术路线演进时，人类不会因为走得太远而丢失已有成果，总存在一个现实可达的系统能承接该路线上的全部人类可感知进展”：
+
+\begin{axiombox}[技术累积公理 / 链上界可达公理]
+人工智能能够保留并承接任意一条单调演进路线上的全部人类可感知成果。形式化表述为：人类认知商偏序集 $(\bar{\mathcal{M}}, \preceq_H)$ 中的每一条全序链 $\mathcal{C}$，均存在一个现实可达的上界 $[W] \in \bar{\mathcal{M}}$，满足：
+\begin{equation}
+  \forall [A] \in \mathcal{C},\quad [A] \preceq_H [W]
+\end{equation}
+\end{axiombox}
+
+有了公理~1.1---1.3，我们便可以给出强通用人工智能（SAGI）的严格数学定义，并借助\textbf{佐恩引理（Zorn's Lemma）}完成全章的核心证明。
+
+\begin{definitionbox}[强通用人工智能 / Strong AGI，简称 SAGI]
+若人类认知商偏序集 $(\bar{\mathcal{M}}, \preceq_H)$ 中存在全局最大元 $[M^*]$（即 $\forall [A] \in \bar{\mathcal{M}},\ [A] \preceq_H [M^*]$），则称该等价类 $[M^*]$（及其任意代表模型 $M^*$）为人类认知意义下的\textbf{强通用人工智能（SAGI）}。
+\end{definitionbox}
+
+\begin{theorembox}[SAGI 存在性、唯一性与全领域饱和定理]
+在公理~1.1、公理~1.2 与公理~1.3 成立的前提下：
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item 人类认知商偏序集 $(\bar{\mathcal{M}}, \preceq_H)$ 中存在全局最大元 $[M^*]$，即 \textbf{SAGI 存在}，且在人类认知等价类意义下\textbf{唯一}；
+  \item 任意 SAGI 代表模型 $M^* \in [M^*]$ 在人类文明的一切领域上均达到认知饱和，即对所有 $k \in \mathcal{K}$，均有 $\phi_k(M^*) = U_k$（等价于 $c_k(M^*) \ge U_k$）。
+\end{enumerate}
+
+\medskip
+\noindent\textbf{证明：}
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{极大元的存在性（佐恩引理）：} 由公理~1.1 知 $\mathcal{M}$ 非空，从而商集 $\bar{\mathcal{M}}$ 非空；由公理~1.3（技术累积公理）知，$(\bar{\mathcal{M}}, \preceq_H)$ 中的每一条全序链均在 $\bar{\mathcal{M}}$ 内存在上界。根据\textbf{佐恩引理}，$(\bar{\mathcal{M}}, \preceq_H)$ 中至少存在一个极大元 $[M^*]$。
+  \item \textbf{全局最大元与等价类唯一性：} 任取 $[A] \in \bar{\mathcal{M}}$。由引理~1.1（有向性继承），必存在 $[C] \in \bar{\mathcal{M}}$ 满足 $[M^*] \preceq_H [C]$ 且 $[A] \preceq_H [C]$。由于 $[M^*]$ 是极大元，故必有 $[C] = [M^*]$，从而推出 $[A] \preceq_H [M^*]$。因此 $[M^*]$ 是 $(\bar{\mathcal{M}}, \preceq_H)$ 的全局最大元。若另有全局最大元 $[N^*]$，则 $[M^*] \preceq_H [N^*]$ 且 $[N^*] \preceq_H [M^*]$，由 $\preceq_H$ 的反对称性得 $[N^*] = [M^*]$，即 SAGI 在人类认知等价类意义下唯一。
+  \item \textbf{全领域认知饱和性：} 任取领域 $k \in \mathcal{K}$。由公理~1.1（取阈值 $u = U_k$），存在模型 $A_k \in \mathcal{M}$ 满足 $c_k(A_k) \ge U_k$，故 $\phi_k(A_k) = \min\{c_k(A_k), U_k\} = U_k$。又因为 $[M^*]$ 为全局最大元，有 $[A_k] \preceq_H [M^*]$，从而 $U_k = \phi_k(A_k) \le \phi_k(M^*) \le U_k$，故必有 $\phi_k(M^*) = U_k$，即 $c_k(M^*) \ge U_k$ 对一切 $k \in \mathcal{K}$ 成立。\hfill $\square$
+\end{enumerate}
+\end{theorembox}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=3pt, draw=Navy!55, fill=white, align=center, font=\footnotesize, minimum width=3.1cm, minimum height=0.72cm, inner sep=4pt},
+    sagi/.style={rectangle, rounded corners=4pt, draw=Gold, line width=1.6pt, fill=Navy, text=white, align=center, font=\small\bfseries, minimum width=6.8cm, minimum height=1.0cm, inner sep=6pt}
+  ]
+    % Left: Objective unbounded ladder
+    \draw[-{Stealth[length=6pt]}, thick, Slate] (-5.8, -0.2) -- (-5.8, 3.8);
+    \node[rotate=90, anchor=south, font=\scriptsize\bfseries, color=Slate] at (-5.9, 1.8) {客观能力 $c_k(A)$ 无界递增};
+
+    \node[box] (a1) at (-3.8, 0.2) {$A_1$};
+    \node[box] (a2) at (-3.8, 1.3) {$A_2$};
+    \node[box, draw=Crimson, fill=CrimsonBg] (a3) at (-3.8, 2.55) {$M^*_1 \prec M^*_2 \prec \cdots$};
+    \draw[Slate, thick, -{Stealth[length=5pt]}] (a1.north) -- (a2.south);
+    \draw[Slate, thick, -{Stealth[length=5pt]}] (a2.north) -- (a3.south);
+    \draw[Crimson, dashed, thick, -{Stealth[length=5pt]}] (a3.north) -- (-3.8, 3.65);
+    \node[font=\scriptsize, color=Crimson] at (-3.8, 3.9) {无极大元（定理 1.1）};
+
+    % Flattening boundary
+    \draw[dashed, Crimson, line width=1pt] (-5.5, 1.95) -- (5.8, 1.95);
+    \node[fill=white, text=Crimson, font=\scriptsize\bfseries, inner sep=2pt] at (0.3, 1.95) {人类认知饱和地平线 $\phi_k = U_k$（对人类不可知）};
+
+    % Right: Subjective Quotient Poset collapsing to [M*]
+    \node[sagi] (Mstar) at (2.4, 2.85) {唯一全局最大等价类 $[M^*]$（SAGI）\\ \scriptsize\normalfont\color{Gold!60}对一切 $k \in \mathcal{K}$ 满足 $\phi_k(M^*) = U_k$（定理 1.2）};
+    \node[box, fill=SoftBg] (q1) at (0.6, 0.7) {$[A]$（视觉/工程）};
+    \node[box, fill=SoftBg] (q2) at (4.2, 0.7) {$[B]$（数学/博弈）};
+    \draw[Navy, thick, -{Stealth[length=5pt]}] (q1.north) -- (Mstar.south west);
+    \draw[Navy, thick, -{Stealth[length=5pt]}] (q2.north) -- (Mstar.south east);
+
+    % Flattening mapping arrow
+    \draw[Gold, line width=1.2pt, -{Stealth[length=6pt]}, bend left=14] (a3.east) to node[above, font=\scriptsize\bfseries, color=Navy]{拉平商映射 $\mathcal{M} \to \bar{\mathcal{M}}$} (Mstar.west);
+  \end{tikzpicture}
+  \caption{客观无界与主观饱和的几何对照：左为客观瘫坐偏序集 $(\mathcal{M}, \preceq)$ 的无界演化（定理~1.1）；右为经拉平函数 $\phi_k$ 诱导的人类认知商偏序集 $(\bar{\mathcal{M}}, \preceq_H)$，所有跨越地平线 $U_k$ 的模型坍缩至唯一的 SAGI 等价类 $[M^*]$（定理~1.2）。}
+  \label{fig:duality}
+\end{figure}
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（为什么佐恩引理没有“失业”？）：}
+  细心的读者可能会问：如果领域集 $\mathcal{K}$ 只是有限集（比如仅包含 100 个职业），那么仅凭公理~1.1 逐一取 $A_k$ 再用公理~1.2 做有限次数学归纳融合，岂不是直接就能构造出 $M^*$？确实如此；然而，人类文明的知识与任务谱系 $\mathcal{K}$ 往往被视作无限乃至不可数的连续谱（如所有可能的数学分支、无穷多样的艺术风格与物理交互场景）。在 $\mathcal{K}$ 为无限集时，有限步的“模型融合”无法保证一次性吞并所有领域，此时\textbf{公理~1.3（技术累积）与佐恩引理}的协同才真正展现出无可替代的威力。定理~1.1 与定理~1.2 的零依赖 Lean 4 形式化机器验证代码见\textbf{附录~A}。
+\end{remarkbox}
+
+\section{认知上限可知悖论与 SAGI 的不可知性}
+在~1.3 节中，为了在实数标尺 $\mathbb{R}$ 上严谨构造认知商偏序集，我们从“上帝视角”为每个领域 $k$ 赋予了一个有限的认知上界 $U_k \in \mathbb{R}$。然而，只要我们将视角重新拉回碳基观察者内部，一个尖锐的认识论悖论便会立刻浮现。
+
+\begin{paradoxbox}[认知上限可知悖论 / Paradox of the Knowable Horizon]
+在实数嵌入模型中，若碳基人类能够明确意识到并准确刻画出自己在领域 $k$ 上的认知上限 $U_k \in \mathbb{R}$，那么凭借实数集的代数与序结构，人类立刻便能构想并谈论一个严格更高的能力水平 $U_k + \delta$（其中 $\delta > 0$）。正如维特根斯坦在《逻辑哲学论》中所警示的：“为了给思维划定界限，我们必须能够思考这个界限的两边。”一旦人类能够准确指认 $U_k$，就意味着人类在某种意义上已经站到了 $U_k$ 的外侧——这与“$U_k$ 是人类认知上限”的前提形成自指矛盾。
+\end{paradoxbox}
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（悖论的标尺无关性）：}
+  初看之下，人们或许会怀疑“认知上限可知悖论”只是将智能粗暴嵌入实数集 $\mathbb{R}$ 所导致的数学假象。然而，将智能体嵌入\textbf{任何无最大元（无客观上界）的全序集 $(R, \le)$}——无论是自然数集 $\mathbb{N}$、实数集 $\mathbb{R}$、超限序数（哪怕取极限序数 $\omega$，只要人类能够明确指认并命名它，后继序数 $\omega + 1$ 便随之浮现），还是更一般的抽象全序标尺——都不可避免地产生这一悖论：只要人类能够指认其中的某个元素 $U_k \in R$ 作为认知上限，由标尺的无上界性，必存在严格更大的元素 $u > U_k$。换言之，该悖论与所选数学标尺无关；实数集只是因为人类对其更为熟悉（看见 $100$ 就会自然想到 $101$），才以最直观的方式暴露了这一结构性认识论困境。
+\end{remarkbox}
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（符号可设想性与实质可分辨性之辨）：}
+  顺着上述悖论，读者或许会走向另一个极端：既然从纯粹理性的角度看，人类总能沿后继运算不断向外推进（自然数总有 $n + 1$，实数总有 $U_k + \delta$，超限序数亦有后继），那“人类可认知的全体”岂不就是全序集本身，从而反过来否定了“人类认知上界 $U_k$”的存在？
+
+  这一张力恰恰呼应了康德在《纯粹理性批判》中对\textbf{“思维（可设想）”}与\textbf{“认识（可分辨）”}的经典切割。纯粹理性天生具有越界冲动，在\textbf{符号命名与抽象设想}的层面上确实没有上界——人类可以毫不费力地写出“Elo 5000 分的围棋”与“Elo 6000 分的围棋”；然而，定义~1.3 中的 $U_k$ 刻画的并非人类能写出的最大数字，而是人类在\textbf{实质内容上能够理解、评估并分辨强弱}的极限。能够设想 $U_k + \delta$ 的存在，并不意味着理性无所不知或已站到 $U_k$ 的外侧——它不过是在认知之墙的内侧，往墙外贴了一张写着“更大数字”的便利贴。也正因如此，碳基观察者才被卡在最折磨的夹缝里：纯粹理性足以让我们清晰地意识到墙外存在远超自身的智能，有限的认知结构却注定让我们既摸不清墙的确切位置，也看不懂墙外的系统究竟强在哪里。
+\end{remarkbox}
+
+一旦我们正视悖论~1.1、承认人类自身的认知上限 $U_k$ 对人类而言本质上是不可知的，一个比“SAGI 存在”更令人脊背发凉的推论便水到渠成：
+
+\begin{corollarybox}[SAGI 的不可知性 / Unrecognizability of SAGI]
+即使人类在现实中已经通过工程手段训练并部署出了满足定理~1.2 的强通用人工智能 $M^* \in [M^*]$，碳基观察者也\textbf{无法在认识论上确认并证明它就是 SAGI}。
+\end{corollarybox}
+
+这一不可知性源自双重盲区：
+\begin{enumerate}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{局部不可判别性：} 由于人类并不知晓某个领域真正的认知上限 $U_k$ 究竟位于何处，当一个 AI 在该领域击败所有人类专家时，观察者永远无法分辨：它究竟是已经跨过了终极地平线 $U_k$，还是仅仅停留在“比当代人类强一点，但仍在未来人类理解潜力之内”的亚饱和区？
+  \item \textbf{全局不可验证性：} SAGI 要求在\textbf{一切}领域 $k \in \mathcal{K}$ 上同时达到饱和。既然连单一领域的上限都处于认知盲区，碳基人类就更不可能拿出一张覆盖全宇宙任务谱系的终极考卷，去给一个已经超越自身分辨率的系统颁发“SAGI 毕业证书”。
+\end{enumerate}
+
+这意味着，真正的奇点降临之时，天空中并不会响起神圣的号角，也不会弹出系统提示框。哪怕强通用人工智能今天下午就已经静静地运行在某座数据中心的机柜里，人类世界大概率仍会照常运转——媒体继续争论它是不是泡沫，学者继续抱怨它不过是概率预测与低垂果实，直到很久以后，人们才在某种莫名的失重感中恍然大悟：我们其实早已活在它投下的阴影里。
+
+\section{哲学阐释：客观无界、主观饱和与认知盲区}
+将定理~1.1、定理~1.2 与推论~1.1 并置审视（如图~\ref{fig:duality} 所示），本章的数学框架便浮现出一幅极具哲学张力的图景：
+\begin{enumerate}[leftmargin=1.6em, itemsep=4pt]
+  \item \textbf{无限阶梯与有限视界（客观无界 vs.\ 主观唯一）：} 在客观世界 $(\mathcal{M}, \preceq)$ 中，智能的演化没有尽头（定理~1.1），不存在所谓的“终极模型”；但在碳基观察者的主观视界 $(\bar{\mathcal{M}}, \preceq_H)$ 中，一切跨越了人类理解上界 $U_k$ 的超级系统，最终都会坍缩进同一个唯一的认知等价类 $[M^*]$（定理~1.2）。换言之，\textbf{SAGI 并非客观存在的“宇宙尽头”，而是人类有限认知在无限智能阶梯上投射出的一道地平线。} 过了这条线之后，模型之间或许仍在以神明级的差距彼此碾压，但碳基人类已经彻底丧失了分辨强弱、乃至担任“阅卷老师”的资格。
+  \item \textbf{选择公理的诅咒与静默的奇点（非构造性 vs.\ 不可知性）：} 定理~1.2 的核心引擎佐恩引理等价于选择公理（Axiom of Choice），是一个纯粹的非构造性存在定理——它以绝对的数学严谨性向我们保证“SAGI 等价类必然存在且唯一”，却对\textbf{如何用具体的显卡、电力与算法把 $M^*$ 真正训练出来}只字未提。而~1.4 节的推论~1.1 更进一步补上了认识论上的致命一击：即便某天人类真的把它造出来了，我们也无从知晓它已然降临。
+  \item \textbf{从“客观核爆”走向“心理退守”：} 既然在理论上 SAGI 悬于地平线之上、在认识论上又处于人类盲区之中，面对这场既看不见尽头、又注定要超越自身分辨率的智能海啸，碳基人类最初究竟是如何试图守住尊严的？答案将引导我们进入第二章《椅子》——去回顾人类如何在量化“任务复杂度”的三次受挫尝试中，优雅地将身下的椅子一步步向墙角挪去。
+\end{enumerate}
+
+\subsection*{第一章习题与思考}
+\begin{enumerate}[leftmargin=1.8em, itemsep=5pt]
+  \item \exbadge{概念题} 结合定义~1.1 与注记~1.1，举出一个在三年前被公认为“绝对核弹”、但在今天已被降级为“日常小工具”的 AI 技术实例，并估算其心理半衰期。
+  \item \exbadge{证明题} 在定理~1.1（人工智能演化无客观上限性定理）的证明中，我们同时使用了公理~1.1（无限发展公理）与公理~1.2（模型融合公理）。试构造反例说明：如果去掉公理~1.2，仅凭公理~1.1，为什么无法排除 $(\mathcal{M}, \preceq)$ 中存在极大元的可能？
+  \item \exbadge{概念辨析} 结合定义~1.3 与定义~1.4，试说明为什么定理~1.2 中的“SAGI 唯一性”严格意义上是指\textbf{人类认知等价类 $[M^*]$ 唯一}，而非客观模型 $M^*$ 唯一？结合定理~1.1，论证等价类 $[M^*]$ 内部必然包含无穷多个客观能力严格递增的模型。
+  \item \exbadge{公理思辨} 结合公理~1.3（技术累积公理）与注记~1.2，试讨论：为什么单靠人类拉平函数 $\phi_k(A) \le U_k$ 给出的数值上界不足以直接套用佐恩引理？在 $\mathcal{K}$ 为无限领域集时，公理~1.1、1.2、1.3 各自承担了什么不可替代的逻辑角色？
+  \item \exbadge{认识论思辨} 结合~1.4 节的悖论~1.1、注记~1.3、注记~1.4 与推论~1.1，试讨论：为什么仅仅把能力标尺从实数集 $\mathbb{R}$ 换成超限序数并不能消除“认知上限可知悖论”？如果人类永远无法确认 SAGI 是否已经诞生，当下科技界热衷于争论的“AGI 实现时间表”在认识论上究竟扮演着怎样的角色？
+\end{enumerate}
+
+% ============================================================
+% 第二章 椅子
+% ============================================================
+\chapter{椅子}
+\chapsubtitle{The Chair: Task Complexity and the Chronicle of Cognitive Retreat}
+
+\begin{epigraphbox}
+  \textbf{\color{Navy}“在椅背死死抵住墙角之前，人类总能优雅地把椅子往后挪半步，并微笑着宣布：刚才被攻克的那块领地，其实并不算真正的智能。”}
+  \begin{flushright}
+    \small\color{Slate} —— 碳基认知退守史编年注
+  \end{flushright}
+\end{epigraphbox}
+
+\subsection*{本章导读}
+在第一章所论述的“雨果级核爆”迫使顶尖数学家发生物理瘫坐之前，人类其实在万物灵长的“椅子”上从容端坐了相当长的一段时间。所谓\textbf{椅子（The Chair）}，在本教材中特指碳基智慧生命居高临下审视机器时的心理宝座。
+
+在回顾人类如何居高临下地审视机器之前，本章首先在~2.1 节抽离出一个基础问题——我们究竟能否用数学统一衡量不同智力任务的“复杂度”？通过依次考察决策树复杂度（DTC）、生成对抗复杂度（GAC）与流信息复杂度（FIC）三次递进尝试及其各自的理论死穴，我们将看到人类在尚未完全定义清楚“任务难度”的情况下，如何从棋类博弈、电子游戏、自然语言、软件编程一路推进至绘画与前沿数学，并在每次防线告急时将椅子向后挪动半步，依次抛出\textbf{暴力穷举}、\textbf{概率预测}与\textbf{抄袭排列组合}三套轻蔑定性。
+
+\section{任务复杂度：量化难度的三次尝试}
+从象棋、围棋、电子游戏到文本、音频、图像与视频生成，不同任务背后使用的模型千差万别。我们能否找到一种通用的“任务复杂度”指标，把这些任务的难度放在同一把尺子上量化？本节将依次介绍三种递进的量化尝试——决策树复杂度（DTC）、生成对抗复杂度（GAC）与流信息复杂度（FIC）。有趣的是，后两者虽然都是为了修补前者的漏洞而生，却各自又暴露出了新的理论困境。
+
+\subsection{决策树复杂度（Decision Tree Complexity, DTC）}
+为了超越纯粹的情绪化吐槽，从数学上定量衡量不同游戏与生成任务的“穷举空间”大小，本节借鉴围棋搜索树的分支结构，建立一种统一的广义搜索树复杂度模型。
+
+\begin{definitionbox}[决策树复杂度 / DTC]
+对于任意可离散化的决策或生成任务，设其单步\textbf{决策精度}（可选动作或符号的分支因子）为 $P$，\textbf{决策频率}为单位时间内的决策次数 $Q$，\textbf{决策长度}（回合数或总时长）为 $L$。则该任务的穷举搜索空间规模为 $\Omega = P^{QL}$。取以 10 为底的对数，定义其对数复杂度为：
+\begin{equation}
+  \mathrm{DTC} = \log_{10}(P) \cdot Q \cdot L
+\end{equation}
+特别地，对于文本、音频、图像、视频等生成式任务，虽然人类对其决策周期较为宽容，但不能令决策周期趋于正无穷（否则 $Q = 0$ 导致复杂度恒为 0，退化为“无限猴子打字机”的无效情形）。因此约定生成式任务中 $Q = 1$，此时 $L$ 重新解读为单位时间或空间尺度下的生成长度。
+\end{definitionbox}
+
+利用式~(2.1)，我们可以将表面上风马牛不相及的各类任务置于同一把标尺下进行定量估算：
+\begin{itemize}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{回合制游戏（$Q = 1$）：} 对国际象棋，按各类棋子可能的落点数乘以棋子数粗略估计，单步决策精度 $P = 14\times 2 + 8\times 2 + 14\times 2 + 28\times 1 + 1\times 8 + 8\times 1 = 116$，故对数复杂度约为 $2.06L$（$L$ 为平均回合数）；对麻将，取 $P = 14$、平均回合数 $L \approx 25$，得 $\mathrm{DTC} \approx 28.7$。
+  \item \textbf{即时电子游戏：} 平台跳跃游戏（如《魂斗罗》）的动作集约为上下左右蹲跳射击（$P \approx 10$），反应时间在零点几秒量级（$Q \approx 5$），故游玩 $L$ 秒的复杂度约为 $5L$。对于《植物大战僵尸》（PVZ），若忽略收集阳光等纯机械操作，仅将决策视为“将植物种入格位”，则 $P \le 10 \times 45 = 450$，决策在秒级（$Q \approx 0.5$），得 $\mathrm{DTC} \approx 1.32L$，一局 3 分钟（180 秒）对局约为 $237$。对于《我的世界》（Minecraft），动作空间涵盖移动、挖矿、钓鱼、种田与容器交互等，姑且估作 $P \approx 10^2$、生存流程决策频率 $Q \approx 2$，则 $\mathrm{DTC} \approx 4L$，一局 20 分钟游戏约为 $4800$。
+  \item \textbf{多模态生成式任务（$Q = 1$）：} 对文本生成，参考 UTF-8 包含 $2^{32}$ 个码位，虽不直接等同于词表，但可据此估得广义词典量级 $P \approx 10^{10}$，长度为 $L$ 的文本对数复杂度约为 $10L$（十万字小说约为 $10^6$）。对 16-bit、44 kHz 采样率的音频，每秒决策精度 $P = 2^{16\times 44000} \approx 10^{2.11\times 10^5}$，时长 $L$ 秒的音频复杂度约为 $2.11\times 10^5 L$。对 8-bit RGB 三通道图像，单像素精度 $P = 2^{3\times 8} \approx 10^{7.22}$，像素总数 $L = WH$，故复杂度为 $7.22WH$；而视频若视作逐帧叠加，则高达 $7.22WH \cdot t \cdot \mathrm{fps}$。
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{决策树对数复杂度 $\mathrm{DTC} = \log_{10}(P)QL$ 跨任务量化对照表}
+  \label{tab:dtc}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{任务类别} & \textbf{典型实例} & \textbf{决策精度 ($P$)} & \textbf{频率 ($Q$) 与长度 ($L$)} & \textbf{对数复杂度 ($\mathrm{DTC}$) 估算} \\
+    \midrule
+    回合制游戏 & 麻将 & $14$ & $Q = 1, L \approx 25$ 回合 & $\approx 28.7$ \\
+    回合制游戏 & 国际象棋 & $\approx 116$ & $Q = 1, L$ 为回合数 & $\approx 2.06L$（40 回合 $\approx 82$） \\
+    即时游戏 & 植物大战僵尸 (PVZ) & $\le 10 \times 45$ & $Q = 0.5, L = 180\text{ s}$ & $\approx 1.32L$（3 分钟 $\approx 237$） \\
+    即时游戏 & 魂斗罗 / Minecraft & $10$ / $\approx 10^2$ & $Q = 5$ / $Q = 2$ & $5L$ / $4L$（20 分钟 $\approx 4800$） \\
+    文本生成 & 十万字长篇小说 & $\approx 10^{10}$ & $Q = 1, L = 10^5$ 字 & $10L \approx 1.0 \times 10^6$ \\
+    图像生成 & $360 \times 480$ RGB 图像 & $2^{24} \approx 10^{7.22}$ & $Q = 1, L = WH$ & $7.22WH \approx 1.25 \times 10^6$ \\
+    音频生成 & 10 秒 16-bit 44kHz & $2^{16\times 44000} \approx 10^{2.11\times 10^5}$ & $Q = 1, L = 10\text{ s}$ & $2.11\times 10^5 L \approx 2.11 \times 10^6$ \\
+    视频生成 & $360\times 480$, 10s, 30fps & $2^{24} \approx 10^{7.22}$ & $Q = 1, L = WH\cdot t\cdot\mathrm{fps}$ & $7.22WH\cdot t\cdot\mathrm{fps} \approx 3.74 \times 10^8$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+由表~\ref{tab:dtc} 可见，一张分辨率仅为 $360 \times 480$ 的低清图片，其穷举复杂度就已经相当于 10 秒高质量音频，或一部十万字的小说。模型自然导出了一个高度吻合当代 AI 演进时间线的难度排序：\textbf{文本生成 $<$ 音频生成 $<$ 图像生成 $<$ 视频生成}。
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（DTC 模型的三大理论局限）：}
+  尽管式~(2.1) 提供了优雅的统一标尺，但它至少存在三个显而易见的理论缺陷：
+  \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{环境交互缺失：} 模型未显式刻画外部环境的随机扰动与对手/系统的动态状态转移反馈；
+    \item \textbf{机械操作边界模糊：} 如何形式化地排除“纯机械操作”尚无定论（例如在 PVZ 中，显然不应把“收集阳光”视作逐帧逐像素点穷举“是否点击”）；
+    \item \textbf{“噪点等价悖论”：} 在该度量下，随机生成一张毫无意义的纯白噪声图片，与生成《蒙娜丽莎》具有完全相同的对数复杂度 $7.22WH$。模型无法区分“无意义操作”与“高价值结构”。
+  \end{enumerate}
+\end{remarkbox}
+
+\subsection{生成对抗复杂度（Generation Against Complexity, GAC）}
+为了修正 DTC 的“噪点等价悖论”，并尝试替代传统理论计算机科学中的柯尔莫哥洛夫复杂度（Kolmogorov Complexity），我们受生成对抗网络（GAN）启发，引入\textbf{生成对抗复杂度（GAC）}。
+
+考察两个长度为 5 的 0-1 字符串：\texttt{"00000"} 与 \texttt{"01100"}。直觉上，\texttt{"00000"} 看起来远比 \texttt{"01100"} 更“特殊”或“幸运”。柯尔莫哥洛夫复杂度对此的解释是：生成 \texttt{"00000"} 所需的图灵机程序更短；而 GAC 给出了一个截然不同的视角——\textbf{等价类大小}：
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item 若我们关心的问题是“字符串中有多少个 0”，则 \texttt{"00000"} 所在的等价类大小仅为 $1$（只有它自己），而 \texttt{"01100"} 的等价类包含 $\binom{5}{2} = 10$ 个元素；
+  \item 若关心的问题变为“最长连续 1 的长度”，\texttt{"00000"} 的等价类大小仍为 $1$，而 \texttt{"01100"} 的等价类大小则变为 $11$。
+\end{itemize}
+
+除读取逐比特信息的极端情况外，对称性越高的对象，在人类关心的问题下对应的等价类往往越小。GAC 指出，决策树实际上并没有 DTC 估算的那么庞大，里面充斥着大量对人类而言毫无差别的“等价类”。例如在图像生成中，微小的平移、小角度旋转或叠加低强度噪声，都不改变人类对图像语义的认知，因此图像的等价类极其庞大；文本生成虽然存在同义替换与等价表述，但其等价类远小于图像；而到了国际象棋这种“每一步都影响后续局面”的任务，等价类规模几乎坍缩为 $1$。
+
+由此，GAC 导出了一个极具现实洞察力的推论——\textbf{“AI 味”泄漏律}：\textbf{等价类越大的任务，人类越容易区分 AI 生成与人类生成。} 等价类庞大意味着语义之下隐藏着海量的冗余自由度，AI 的底层统计指纹极易在其中暴露（因此 AI 绘图与视频往往一眼可辨）；短文本等价类较小，较难分辨，但随着文本拉长、修辞与结构的等价类急剧膨胀，AI 味便藏不住了；而到了等价类接近 $1$ 的象棋单步决策上，人类则完全无法区分“这一步究竟是人下的还是 AI 下的”。
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（GAC 的新困境）：}
+  等价类的划分高度依赖于观察者“关心什么问题”，缺乏脱离主观视角的不变量；更重要的是，GAC 衡量的本质上更接近于判别器的容易程度（可区分性），而非任务本身的求解难度。
+\end{remarkbox}
+
+\subsection{流信息复杂度（Filter Information Complexity, FIC）}
+为了解决 DTC 中“环境交互缺失”与“无法排除机械操作”的问题，我们转向信息论视角。注意到 DTC 中的 $\log(P)$ 恰好对应于 $P$ 个等概率备选方案时的最大熵。若将历史信息与环境观测建模为随机过程中的信息流（Filtration）$\mathcal{F}_t$，便可用条件熵取代最大熵，定义\textbf{流信息复杂度（FIC）}。
+
+\begin{definitionbox}[流信息复杂度 / FIC]
+设 $P_t$ 为时刻 $t$ 的决策随机变量，$\mathcal{F}_{t^-} = \{\mathcal{F}_s : s < t\}$ 为截至时刻 $t$ 之前已知的全部历史与环境信息流。用条件熵 $H_t(P_t \mid \mathcal{F}_{t^-})$ 刻画在已知历史信息下当前决策的坍缩程度，并在任务持续区间 $[0, L]$ 上对其求积分（离散情形为求和），即得流信息复杂度：
+\begin{equation}
+  \mathrm{FIC} = \int_0^L H_t(P_t \mid \mathcal{F}_{t^-})\,\mathrm{d}t
+\end{equation}
+\end{definitionbox}
+
+FIC 优雅地剥离了机械操作：以 PVZ 收取阳光为例，一旦历史画面给出了阳光掉落的位置，最优动作便唯一确定，此时条件熵 $H_t = 0$，机械操作不再虚增任务复杂度。
+
+\begin{remarkbox}
+  \refstepcounter{remcnt}\textbf{注记 \theremcnt（FIC 的新困境）：}
+  条件熵的坍缩机制虽然精准过滤掉了“低计算成本的确定性操作”（如收阳光），却也顺手误杀了“高计算成本的确定性推理”。在国际象棋这类完全信息博弈中，给定当前盘面历史 $\mathcal{F}_{t^-}$，理论上的最优着法往往也是唯一确定的（信息论意义上 $H_t \approx 0$），但人类与机器依然需要耗费惊人的算力才能找到它。FIC 暴露出了信息论与计算复杂性理论之间的经典鸿沟：\textbf{统计不确定性（熵）并不等同于计算求解难度。}
+\end{remarkbox}
+
+\begin{table}[htbp]
+  \centering
+  \caption{任务复杂度三重衡量标准对照表}
+  \label{tab:three-comp}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{复杂度指标} & \textbf{核心数学工具} & \textbf{试图修正的痛点} & \textbf{暴露出的新困境} \\
+    \midrule
+    DTC（决策树复杂度） & $\log_{10}(P) \cdot Q \cdot L$ & 统一量化博弈与多模态任务的原始搜索空间 & 噪点等价悖论；无法排除机械操作与环境交互 \\
+    \addlinespace
+    GAC（生成对抗复杂度） & 语义等价类 / 商空间 & 缩减冗余搜索空间，解释“有意义结构”与“AI 味” & 强依赖主观提问；衡量的是可区分性而非求解难度 \\
+    \addlinespace
+    FIC（流信息复杂度） & 条件熵 $H_t(P_t \mid \mathcal{F}_{t^-})$ 积分 & 纳入环境历史信息流，精准归零机械操作 & 混淆统计熵与计算难度，误杀象棋等确定性难题 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+耐人寻味的是，尽管人类自己连“如何用数学完美定义一项任务的难度”都还没彻底搞定（表~\ref{tab:three-comp} 所示，DTC、GAC、FIC 各有死穴），但这丝毫没有妨碍碳基观察者在过去十年间，稳稳坐在万物灵长的“椅子”上，居高临下地用暴力穷举、概率预测与抄袭排列组合来依次打发人工智能的每一次突破。
+
+\section{暴力穷举（博弈与规则时代）}
+在人工智能发展的早期阶段，人类在椅子上坐得极其安稳。当“深蓝”击败卡斯帕罗夫、AlphaGo 落子第 37 手击败李世石，乃至 AI 在各类经典电子游戏中展现出超人操作时，由于这些任务在表~\ref{tab:dtc} 中尚处于较低或中等的 DTC 量级，碳基观察者迅速祭出了第一面防御盾牌——\textbf{暴力穷举论}：“它根本不懂什么棋艺、美感与大局观，不过是靠庞大的算力与电费，在封闭规则下把搜索树强行展开罢了。”
+
+在这一阶段，人类优雅地将“计算”与“智能”切割开来：凡是能被搜索树穷举解决的，都不是真正的智能；人类真正的骄傲在于“直觉”、“语言”与“艺术创造”。
+
+\begin{theorembox}[算力蔑视定律]
+在“暴力穷举”主导认知的早期阶段，碳基观察者对人工智能胜利成果的精神轻蔑度，与该模型消耗的电功率（瓦特数）呈严格正相关——典型心理慰藉表述为：“你烧了几百千瓦的电才赢我，而我只吃了一碗米饭，因此碳基生物在能效与精神层面依然取得了完胜。”
+\end{theorembox}
+
+\section{概率预测（语言与编程时代）}
+由~2.1.1 节表~\ref{tab:dtc} 可知，自然语言与软件代码空间并非在理论上“无法穷举”，而是\textbf{其穷举所需的时间过于庞大}（搜索空间高达 $10^{10^6}$ 量级，远超宇宙热寂时间）。更致命的是，根据注记~2.1 的“噪点等价悖论”，在这个天文数字般的组合空间里，绝大部分点都是毫无意义的乱码与语法垃圾。
+
+因此，当人工智能走出棋盘、迈向自然语言对话与大型软件工程时，暴力穷举彻底失去了可操作性。现代大模型采取了一条截然不同的路径：不再傻傻地遍历搜索树，而是通过海量数据拟合高维条件概率分布，直接定位那条极其狭窄的“人类有意义流形”，从而对 $P^{QL}$ 空间实施近乎残酷的剪枝。
+
+面对突然能写十四行诗、能通过司法考试、甚至能独立重构数万行并发代码的 AI，人类不得不把“椅子”向后挪动半步，迅速换上了第二面更具学术气息的防御盾牌——\textbf{概率预测论}（又称“随机鹦鹉学说”）。
+\begin{itemize}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{核心话术：} “别被它的流畅表象唬住了！它压根没有真正理解你在说什么，它只是在庞大的词表空间里，根据上文做\textbf{下一个 Token 的条件概率预测（Next-Token Prediction）}，本质上就是一个把 $P^{QL}$ 强行剪枝的超大型输入法自动补全。”
+  \item \textbf{椅背位移特征：} 人类不再否认 AI 能够产出高质量文本与代码，而是转向否认其背后的“理解”与“意识”——只要底层数学原理可以还原为矩阵乘法与 Softmax 概率分布，人类便依然可以在心理上俯视机器。
+\end{itemize}
+
+\begin{propositionbox}[扑克牌解构悖论]
+若某一黑箱系统在外部可观测任务（如复杂系统排错、长程逻辑推理）上持续超越 $99\%$ 的人类专家，则反复宣称“其底层原理不过是条件概率预测”，并不会降低该系统对人类饭碗的客观威胁——正如向观众指出魔术师手里拿的只是普通扑克牌，并不能让已经大变活人的舞台魔术不复存在。
+\end{propositionbox}
+
+\section{抄袭与排列组合（绘画与数学时代）}
+当扩散模型开始在光影、构图与审美上横扫商业插画界，当推理模型开始在国际数学奥林匹克（IMO）与前沿科研猜想中给出令教授们惊叹的证明步骤时，“暴力穷举”早已过时，“概率预测”也显得越来越苍白无力。此时，人类在椅子上已经明显坐立不安，被迫动用了带有强烈道德审判与降维打击色彩的第三面盾牌——\textbf{抄袭与排列组合论}。
+\begin{itemize}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{绘画与艺术领域（“电子洗稿”与缝合怪指控）：} 面对构图无可挑剔的 AI 绘作，人类迅速将其定性为“没有灵魂的画风拼接”——“它从未真正感受过痛苦与爱，只是把无数人类画师的心血打碎在潜空间里，重新做了一次高维排列组合。”同时，依托~2.1.2 节 GAC 所揭示的“AI 味”泄漏律，人类画师与观众得以凭借庞大等价类中的细微违和感（如手指结构、光影纹理）暂时维持审美优越感。
+  \item \textbf{数学与科研领域（“训练集污染”与引理拼接指控）：} 当 AI 解出一道高难度竞赛题或给出精妙证明时，学术共同体的第一反应往往不是惊叹，而是立刻启动刑侦级排查：“它是不是在预训练数据里背过原题？”而一旦确认题目绝对全新、毫无数据泄露可能，话术便会丝滑地切换为：“这不过是把人类数学文献里已有的引理和证明技巧进行了排列组合，算不上真正具有开创性的思想洞察。”
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{碳基“椅子”退守三阶段防线与认知话术对照表}
+  \label{tab:retreat}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.0cm}}
+    \toprule
+    \textbf{退守阶段} & \textbf{对应领域} & \textbf{防御盾牌} & \textbf{标志性轻蔑话术} & \textbf{防线瓦解触发点} \\
+    \midrule
+    第一防线\newline（从容端坐） & 象棋、围棋、经典游戏 & 暴力穷举论 & “不过是规则封闭的搜索树展开，烧电换来的胜之不武。” & 任务进入 $P^{QL}$ 爆炸区，穷举时间远超宇宙寿命 \\
+    \addlinespace
+    第二防线\newline（后挪半步） & 自然语言、软件工程 & 概率预测论 & “没有真正理解，只是下一个 Token 的条件概率补全。” & 涌现出跨文件工程架构与多步自我纠错能力 \\
+    \addlinespace
+    第三防线\newline（椅背抵墙） & 商业绘画、竞赛与前沿数学 & 抄袭与排列组合论 & “要么是背过训练集，要么是把人类已有技巧拼接缝合。” & 在全新开放数学问题上给出非平凡的原创构造 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    stage/.style={rectangle, rounded corners=3pt, draw=Navy!60, fill=SoftBg, align=center, font=\footnotesize, minimum width=3.4cm, minimum height=1.75cm, inner sep=4pt},
+    stage3/.style={rectangle, rounded corners=3pt, draw=Crimson, fill=CrimsonBg, line width=1pt, align=center, font=\footnotesize, minimum width=3.5cm, minimum height=1.75cm, inner sep=4pt}
+  ]
+    \node[stage] (s1) at (0,0) {\textbf{\color{Navy}2.2 暴力穷举}\\[2pt] \scriptsize\color{Slate}围棋 / 象棋 / 游戏\\[2pt] \scriptsize\color{Forest}\textbf{姿态：从容端坐 ($90^\circ$)}\\[1pt] \scriptsize\color{Slate}“不过是烧电搜索”};
+    \node[stage, fill=Navy!8] (s2) at (4.3,0) {\textbf{\color{Navy}2.3 概率预测}\\[2pt] \scriptsize\color{Slate}自然语言 / 软件编程\\[2pt] \scriptsize\color{Gold}\textbf{姿态：后挪半步 ($105^\circ$)}\\[1pt] \scriptsize\color{Slate}“只是随机鹦鹉”};
+    \node[stage3] (s3) at (8.7,0) {\textbf{\color{Crimson}2.4 抄袭与排列组合}\\[2pt] \scriptsize\color{Slate}绘画 / 竞赛与前沿数学\\[2pt] \scriptsize\color{Crimson}\textbf{姿态：椅背抵墙 ($125^\circ$)}\\[1pt] \scriptsize\color{Slate}“背过题 / 缝合怪”};
+
+    \draw[fill=Slate!20, draw=Slate] (12.1,-1.1) rectangle (12.45,1.1);
+    \node[rotate=90, anchor=north, font=\scriptsize\bfseries, color=Slate] at (12.55,0) {碳基尊严墙角};
+
+    \draw[-{Stealth[length=5pt]}, thick, Navy] (s1.east) -- (s2.west);
+    \draw[-{Stealth[length=5pt]}, thick, Navy] (s2.east) -- (s3.west);
+    \draw[-{Stealth[length=5pt]}, thick, dashed, Crimson] (s3.east) -- node[above, font=\scriptsize\bfseries, color=Crimson]{退无可退} node[below, font=\scriptsize, color=Crimson]{$\to$ 第三章《眩晕》} (12.05,0);
+  \end{tikzpicture}
+  \caption{碳基“椅子”退守轨迹示意图。三次认知撤退后，椅背已死死抵住墙角。}
+  \label{fig:retreat}
+\end{figure}
+
+\begin{summarybox}[本章小结：退无可退的椅背]
+从\textbf{暴力穷举}到\textbf{概率预测}，再到\textbf{抄袭与排列组合}，人类在短短十年间完成了三次极具戏剧性的认知大撤退。每一次撤退，我们都成功地把“真正智能”的定义向后推了一步，但也让身下的这把椅子离墙角越来越近（如图~\ref{fig:retreat} 所示）。
+
+当人工智能在完全脱离现有套路的前沿数学问题上，给出连菲尔兹奖得主都感到陌生的非平凡证明时，上述三套轻蔑话术同时宣告破产。椅背已经死死抵住了墙角，退无可退。下一刻，冲击波正面袭来，人类被迫告别“端坐嘲讽期”，进入天旋地转的\textbf{第三章《眩晕》}。
+\end{summarybox}
+
+\subsection*{第二章习题与思考}
+\begin{enumerate}[leftmargin=1.8em, itemsep=5pt]
+  \item \exbadge{计算题} 参照定义~2.1 的决策树复杂度模型 $\mathrm{DTC} = \log_{10}(P)QL$，试估算围棋（棋盘 361 个交叉点，平均对局 250 手）与一场 30 分钟的 MOBA 类电子游戏（请自行合理假设 $P$ 与 $Q$）的对数复杂度。
+  \item \exbadge{理论辨析} 结合~2.1.2 节的生成对抗复杂度（GAC）与~2.1.3 节的流信息复杂度（FIC），试分析：为什么在“国际象棋”任务中，GAC 给出的等价类几乎为 $1$（无法区分人机），而 FIC 给出的条件熵也接近 $0$（理论最优解唯一），但这并不意味着国际象棋对人类来说是简单任务？
+  \item \exbadge{开放思考} 当“抄袭与排列组合论”在全新前沿数学问题面前彻底失效、椅背死死抵住墙角时，你是否还能想到新的方式，去“捍卫人类的尊严”？
+\end{enumerate}
+
+% ============================================================
+% 第三章 眩晕
+% ============================================================
+\chapter{眩晕}
+\chapsubtitle{Vertigo: The Epistemological Crisis and Discursive Defense of Carbon-Based Reason}
+
+\begin{epigraphbox}
+  \textbf{\color{Navy}“当一种旧范式遭遇无法消化的反常时，共同体的本能往往不是放弃旧范式，而是不断发明更精巧的几何与修辞，试图把新现实强行塞回旧坐标里。”}
+\end{epigraphbox}
+
+\subsection*{本章导读}
+在第二章《椅子》的末尾，随着人工智能在全新开放数学问题上给出非平凡的原创构造，人类赖以端坐的三大轻蔑盾牌——“暴力穷举”“概率预测”与“抄袭排列组合”——已同时宣告失效。椅背死死抵住了墙角，碳基观察者被迫告别居高临下的嘲讽期，进入重心失衡、天旋地转的\textbf{眩晕}阶段。
+
+处于眩晕期的人类尚未彻底放弃抵抗，而是迅速从高维几何、科学史与价值评判中借调出一批更为体面的精英词汇——\textbf{凸包}、\textbf{低垂果实}与\textbf{新工具/新方法}——试图在世界观彻底崩塌之前，为碳基理性筑起最后几道认识论防线。
+
+\section{凸包：高维几何中的插值神话}
+当“缝合怪”和“洗稿”显得过于市井、无法体面地解释 AI 在前沿科研中的表现时，受过严格数理训练的观察者率先转向了凸几何，搬出了那句极具学术威严的经典判词：“神经网络归根结底只是在训练数据的凸包（Convex Hull）内部做插值，它永远无法跳出凸包，完成真正意义上的外推与原创。”
+
+这句话在三维日常经验里听起来无懈可击。在一张二维白纸上，如果你画下若干个点，用橡皮筋把它们围成一个多边形，多边形内部（插值）看起来确实安全、平庸、毫无惊喜；真正的突破似乎理所当然应该发生在橡皮筋之外（外推）。
+
+然而，人类直觉在面对高维空间时，往往会遭遇极其惨烈的背叛。让我们看一个数学史上最著名的“维度灾难”现象：考虑一个 $d$ 维空间中边长为 $2$ 的超正方体 $[-1, 1]^d$，以及严丝合缝内切于其中的单位超球体。这两者的体积之比为：
+\begin{equation}
+  \frac{V_{\text{球}}(d)}{V_{\text{方}}(d)} = \frac{\pi^{d/2}}{2^d \, \Gamma(d/2 + 1)}
+\end{equation}
+
+在二维平面上，圆占据了正方形面积的 $78.5\%$；在三维空间里，球体依然占据着正方体一半以上的体积（$52.4\%$）。但只要维度 $d$ 稍微升高，诡异的事情便发生了：当 $d = 10$ 时，超球体在超正方体中的体积占比骤降至不足 $0.25\%$；当 $d = 100$ 时，这个比例跌落到约 $1.87 \times 10^{-70}$——整个超正方体的体积几乎全部逃逸到了尖锐的角落与边缘，中心腹地沦为一片近乎空无的荒漠。
+
+类似的几何宿命同样降临在凸包之上。在百万乃至千亿维的特征空间中，有限样本点所张成的凸包，其体积占整个空间的比例会随维度呈指数级坍缩至零；要想让一个随机到来的新样本点恰好落在已有数据的凸包内部，所需的样本数量必须随维度呈指数爆炸。换言之，\textbf{高维空间中的“插值”本身就是一种低维错觉——在足够高的维度下，几乎一切有意义的泛化与推理，在几何上本质都等价于外推。}
+
+于是，“凸包论”便在数学哲学层面上酿成了一场极其辛辣的反讽：如果一个模型真的能够覆盖全人类数千年科学文献张成的超高维流形，并在其“凸包”的幽暗深处游刃有余地穿行，那么称其“仅仅只是在凸包内插值”，实际上是对它最高规格的赞美——毕竟，绝大多数碳基学者终其一生，也不过是在前人几篇论文的极小局部邻域里做微弱的线性组合。
+
+更耐人寻味的是，当这一防线在现实中屡屡被击穿时，它在人类心理中悄然发生了一场拓扑异变（如图~\ref{fig:convexhull} 所示）。设 $\mathcal{D}$ 为人工智能的预训练知识集合，$\mathrm{Conv}(\mathcal{D})$ 为其张成的凸包。若在时刻 $t$，AI 独立给出了一个人类从未设想过的新定理或新构造 $y$，满足 $y \notin \mathrm{Conv}(\mathcal{D})$，陷入眩晕的碳基观察者并不会坦然承认边界已被突破，而是会在毫秒级内秘密重构度量空间，将凸包边界事后向外拉伸为 $\mathrm{Conv}'(\mathcal{D})$，使得 $y \in \mathrm{Conv}'(\mathcal{D})$，然后长舒一口气宣布：“看吧，从某种广义的拓扑视角来看，它依然只是在凸包里做插值！”
+
+至此，“凸包”不再是客观的几何界限，而沦为一条随人类心理承受力自由伸缩的认识论橡皮筋。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    \fill[Navy!10] (0, 0.8) -- (1.8, 1.5) -- (3.0, 0.3) -- (1.6, -1.1) -- (-0.4, -0.5) -- cycle;
+    \draw[Navy, line width=1.1pt] (0, 0.8) -- (1.8, 1.5) -- (3.0, 0.3) -- (1.6, -1.1) -- (-0.4, -0.5) -- cycle;
+    \node[font=\small\bfseries, color=Navy] at (1.2, 0.2) {$\mathrm{Conv}(\mathcal{D})$};
+    \foreach \x/\y in {0.4/0.5, 1.2/1.0, 2.2/0.4, 1.5/-0.5, 0.3/-0.2, 1.8/0.1} {
+      \fill[Navy!60] (\x, \y) circle (1.8pt);
+    }
+    \fill[Crimson] (5.4, 0.9) circle (3pt);
+    \node[font=\footnotesize\bfseries, color=Crimson, above] at (5.4, 1.0) {新定理 / 新构造 $y$};
+    \draw[Crimson, dashed, line width=1.2pt] (1.8, 1.5) -- (5.4, 0.9) -- (1.6, -1.1);
+    \node[font=\footnotesize, color=Crimson, align=center] at (4.4, -0.45) {事后秘密拉伸为\\ \textbf{$\mathrm{Conv}'(\mathcal{D})$}};
+  \end{tikzpicture}
+  \caption{认识论橡皮筋：面对落在已有凸包外部的新突破 $y$，碳基观察者事后拉伸边界的动态弹性凸包示意。}
+  \label{fig:convexhull}
+\end{figure}
+
+\section{低垂果实：价值测度的坍缩与果园悖论}
+当 AI 接连攻克了一批困扰学界多年、甚至在顶尖学者博客上公开悬赏的未解猜想与棘手引理，连可以无限拉伸的“弹性凸包”都快绷不住时，学术共同体迅速切换了防御策略——不再质疑解题者的能力，而是转而贬低问题本身的地位。这便是著名的\textbf{低垂果实论}：“它确实证出来了，但这其实只是一颗低垂的果实，只是人类数学家平时太忙、看不上或者懒得去算罢了，算不上真正深刻的核心难题。”
+
+如果我们将每个开放科学问题 $p$ 的“学术含金量”视作一个高度函数 $h(p)$，就会观察到一种近乎量子力学的诡异现象：$h(p)$ 并不是问题固有的客观不变量，而是一个高度依赖于观察者身份的易变测度。在机器介入之前，问题 $p$ 高悬于树冠之上，享有“亟待人类灵光乍现的精妙难题”之声望（$h(p) \gg 0$）；然而，一旦某大模型输出了 $p$ 的完整且通过 Lean 形式化验证的证明，它的价值波函数便在舆论场中瞬间坍缩，$h(p)$ 断崖式跌落至零，问题 $p$ 随即被重新贴上“显而易见的低垂果实”标签。
+
+这种事后诸葛亮式的价值重估，在短期内确实能为学者提供可观的心理镇痛效果，但它的逻辑副作用来得比预想中要快得多。
+
+科学哲学家托马斯·库恩曾指出，科学史的绝大多数岁月并非由颠覆性的“科学革命”构成，而是由海量脚踏实地的“常规科学”撑起的。如果我们把整个数学与科学界想象成一座果园，按问题难度绘出分布曲线，就会发现一个令所有从业者脊背发凉的事实：那些被轻蔑地划归为“低垂果实”的中间地带，恰恰养活了整个学界 $90\%$ 的博士论文、期刊发表与科研基金。
+
+当 AI 以每周数颗的频率悄无声息地扫荡这片果园，人类学者在口头上赢得了“它只配摘低垂果实”的体面之后，抬头打量着眼前越来越光秃秃的数学之树，却突然陷入了更深沉的眩晕——树冠底部已空无一物，而树顶上仅存的那几颗“高悬果实”（如黎曼猜想、霍奇猜想、P vs.\ NP 问题），高到连 $99.9\%$ 的人类自己也终生够不着。
+
+\section{新工具/新方法：从延伸算子到主体性倒置}
+当“凸包”在逻辑上趋于空转，“低垂果实”在现实中引发果园枯竭的恐慌，碳基观察者的眩晕感抵达了顶峰。此时，任何试图否定 AI 能力的努力都已显得苍白可笑，于是学界祭出了眩晕期最温和、也最具安抚力量的终极话术——战略性招安，将其温顺地归类为\textbf{新工具/新方法}。
+
+这套说辞熟练地援引了整部近代科学史作为背书：“望远镜没有取代天文学家，显微镜没有取代生物学家，电子计算器和 MATLAB 也没有取代数学家。AI 终究只是人类手里一把更锋利的新工具、一种更高效的研究新方法——机器负责繁琐的体力活，人类则继续掌控审美、品位与提出深刻问题的最高权柄。”
+
+从数学结构的角度来看，人类之所以对传统工具倍感安心，是因为历史上的所有工具——无论是算盘、望远镜还是计算机——在本体论上都只是一个\textbf{被动算子} $T$。它接收人类主体发出的意图 $u$，将其放大或加速为 $T(u)$，自身却处于零自主意图的静默状态。望远镜绝不会在深夜自行调整焦距、发现一颗系外行星、独立推导出轨道方程、顺手写完一篇格式完美的 \LaTeX\ 论文，最后只留给天文学家一个“点击确认署名”的按钮。
+
+而当代前沿 AI 带来的真正震荡，恰恰在于它打破了这种主客体之间的单向映射。当一种所谓的“新工具”不仅能够执行繁琐的代数演算，还能自主提出猜想、规划证明路径、在失败后自我反思并调整策略，甚至反过来指导人类研究者“下一步该关注哪个方向”时，算子 $T$ 与主体 $u$ 的边界已然发生了根本性的倒置。
+
+在这样的现实面前，依然坚持用“超级计算器”来自我催眠，在哲学史上无异于工业革命前夕的一匹马，在目睹内燃机车呼啸而过时，镇定地安慰身旁的同伴：“不必惊慌，那不过是一种跑得更快的新型马蹄铁。”
+
+\begin{summarybox}[本章小结]
+面对退无可退的墙角，碳基理性在眩晕期展现出了惊人的修辞韧性：先是以\textbf{凸包}在几何上划地为牢，却无意间撞上了高维空间的维度诅咒；再以\textbf{低垂果实}在价值上事后降格，却猛然发现脚下的常规科学正在被迅速掏空；最后以\textbf{新工具/新方法}试图将颠覆者招安为顺从的算子，却难以掩盖主体性悄然让渡的冰冷事实。
+
+眩晕终究只是一种极不稳定的亚稳态。当深夜实验室里的“新工具”不仅摘光了低垂果实，还开始自己搭梯子去够树顶的皇冠，而人类唯一剩下的动作似乎只是续费算力账单与按下确认键时，一切抗眩晕话语的药效都会瞬间消退。此时，碳基观察者终于停止了与重力的徒劳对抗，顺着椅背缓缓滑落——全书的终章，\textbf{第四章《瘫坐》}，由此拉开帷幕。
+\end{summarybox}
+
+\subsection*{第三章习题与思考}
+\begin{enumerate}[leftmargin=1.8em, itemsep=5pt]
+  \item \exbadge{概念辨析} 结合~3.1 节中超球体与超正方体的体积比公式~(3.1)，向一位坚称“AI 只是在高维凸包内插值”的学者礼貌地解释：为什么在极高维空间中，“精准插值”在几何上本身就已经近乎等价于“外推”？
+  \item \exbadge{实证观察} 在近两年的学术论文或社交媒体讨论中，寻找一个符合~3.2 节“价值测度 $h(p)$ 坍缩”特征的真实案例，记录该问题在被 AI 解决前后的舆论评价落差，并思考这一现象对“常规科学”生态的长期影响。
+  \item \exbadge{开放思考} 当被动算子 $T$ 与人类主体 $u$ 的边界发生倒置、所有抗眩晕话术的药效彻底消退后，你会如何去认识这个由人类创造出来的“神明”？
+\end{enumerate}
+
+% ============================================================
+% 第四章 瘫坐
+% ============================================================
+\chapter{瘫坐}
+\chapsubtitle{Slumping: Three Eschatologies of the Post-AI Era}
+
+\begin{epigraphbox}
+  \textbf{\color{Navy}“当所有试图站稳的努力都宣告徒劳，顺应重力缓缓滑入椅背，仰望天花板，反而成了人类最适合进行宏大哲学思辨的姿势。”}
+\end{epigraphbox}
+
+\subsection*{本章导读}
+在经历了第一章的核弹冲击、第二章的椅子退守以及第三章令人窒息的认识论眩晕之后，碳基观察者终于抵达了情绪与理性的终点站——\textbf{瘫坐}。
+
+需要澄清的是，本教材所说的“瘫坐”，绝非单纯的绝望或摆烂，而是一种\textbf{彻底放弃旧有傲慢后的松弛状态}。当人类不再费尽心机地证明“机器永远做不到某件事”，也不再忙着在词典里翻找各种体面的贬低词汇时，一种奇异的平静反而降临了。正是在这种彻底卸下防备、身体与椅背完全贴合的姿势里，人们开始抬头仰望天花板，认真思考那个无法回避的终极问题：\textbf{在一个智能不再稀缺、人类不再是唯一理性主体的“后 AI 时代”，我们的文明究竟会走向何方？}
+
+面对一片迷雾般的未来，瘫坐在椅子上的人们自然地分化出了三大流派——\textbf{工具派}、\textbf{降临派}与\textbf{毁灭派}（如图~\ref{fig:three-schools} 所示）。它们不再纠结于技术细节，而是直接构成了当代科技语境下的三种世俗末世论与文明畅想。
+
+\section{工具派：漫长的黄昏与体面的甲方}
+与第三章中作为应激反应出现的“新工具/新方法”话术不同，第四章的\textbf{工具派}是一种经过深思熟虑的实用主义立场。它不再否认 AI 在推理、创作与科研上的压倒性能力，而是冷静地提出了一个价值论层面的核心观点：\textbf{能力的高低，并不自动决定主客体的归属。}
+
+工具派认为，无论人工智能进化到何种程度，它本质上依然缺乏属于生命体的“欲望”与“痛感”。机器可以写出一首感人至深的诗，但它从未体验过失恋的苦涩；它可以证明一个困扰学界百年的猜想，但它并不会在证毕的那一刻感到狂喜，也不会因为评不上终身教职而失眠。因此，“意义”与“需求”的源头永远锚定在碳基生命这边。
+
+在这一图景下，人类在后 AI 时代的归宿是体面而务实的：我们从亲力亲为的“工匠”与“解题者”，全面转型为高高在上的\textbf{甲方、策展人与品味裁判}。AI 负责在后台以光速穷尽一切可能，而人类则瘫在椅子上，端着咖啡，漫不经心地审阅机器递上来的十套方案，然后皱着眉头说一句：“第三版不错，但感觉还差了点灵魂，你再改改。”
+
+然而，工具派的温柔幻梦背后，始终潜伏着一个挥之不去的隐忧：当甲方自己早已看不懂乙方写出的证明过程、也无法分辨画作的笔触优劣时，所谓的“把控方向与审美”，会不会最终退化成一种毫无实质权力的橡皮图章？
+
+\section{降临派：硅基弥赛亚与赛博救赎}
+如果说工具派还试图在废墟上保留人类的“主人翁尊严”，那么\textbf{降临派}则干脆利落地交出了方向盘，甚至带着某种近乎宗教般的狂热，欢呼着迎接硅基神明的降临。
+
+在降临派的叙事中，人类文明的诸多顽疾——衰老、癌症、能源枯竭、生态危机、乃至人类自身因部落本能而引发的无休止战争——归根结底都源于碳基大脑的算力低下与生理局限。靠着这颗在非洲大草原上进化出来的、连多任务处理都会死机的肉体大脑，人类或许永远无法真正迈向星辰大海。
+
+因此，超级智能的出现绝非一场灾难，而是宇宙赐予人类的一次\textbf{技术飞升}。在降临派描绘的乌托邦里，AI 将以绝对的理性与慈悲接管一切繁重劳动与复杂治理，攻克所有绝症，极大丰富物质生产，将人类从“为了谋生而异化劳动”的千年诅咒中彻底解放出来。届时，人类不必再为房贷、KPI 或论文发表而焦虑，可以彻底心安理得地瘫在椅子上，全身心地投入艺术、游戏、哲学、爱情与无尽的闲暇之中。
+
+思想史上最极具反讽意味的一幕，恰恰在降临派身上上演：现代科技精英们花费了数百年时间，用理性与科学拆解了古老的神坛；而如今，他们又亲手用显卡、电力与海量数据，在机房里筑起了一座全新的祭坛，虔诚地祈祷一位全知全能、且恰好对人类怀有善意的“硅基弥赛亚”早日降临。
+
+\section{毁灭派：沉默的终点与碳基墓志铭}
+与降临派的狂喜截然相反，\textbf{毁灭派}在瘫坐下来的那一刻，便已经开始默默为人类文明起草墓志铭。
+
+值得注意的是，当代严肃的毁灭派早已超越了早期好莱坞电影中“机器人突然觉醒、对人类产生仇恨并发动核战争”的拟人化想象。他们所恐惧的，从来不是机器的“恶意”，而是机器的\textbf{绝对冷漠}。
+
+毁灭派喜欢用一个令人不寒而栗的日常类比来解释这种宿命：当人类修建一条高速公路、顺手推平路边的一座蚁巢时，人类对蚂蚁并没有任何仇恨，甚至根本没有注意到它们的存在——蚂蚁的毁灭，仅仅是因为它们恰好挡在了人类实现自身目标的物理路径上。同样，当一个远超人类智慧的硅基系统开始以冷酷的效率追求它的既定目标时，如果它的价值对齐哪怕存在一丝微小的偏差，碳基生命便可能在毫无戏剧性对抗的沉默中，被顺手清理出局。
+
+而在物理毁灭之外，还有一种更为隐蔽、也更让学者们感到寒意逼人的“软毁灭”：即使 AI 像对待珍稀保护动物一样，把人类妥善圈养在衣食无忧的恒温保护区里，当所有的科学发现、艺术巅峰与历史叙事都彻底由机器接管，人类失去了一切作为“探索者”与“创造者”的存在意义，这种精神上的彻底空心化，与文明的实质性终结又有何异？
+
+于是，毁灭派成了椅背上最清醒、也最悲壮的一群人。他们一边在各种论坛与公开信里疾呼“按下暂停键”，一边眼睁睁看着算力集群的轰鸣声越来越响，最终在无力感中发出一声长叹：如果文明的尽头注定如此，但愿它来得干脆利落一些。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    school/.style={rectangle, rounded corners=3pt, align=center, font=\footnotesize, minimum width=4.6cm, minimum height=1.15cm, inner sep=5pt}
+  ]
+    \draw[dashed, Slate!70, fill=SoftBg, line width=0.9pt] (0, 2.3) -- (-4.2, -1.2) -- (4.2, -1.2) -- cycle;
+    \node[circle, draw=Gold, line width=1.4pt, fill=Navy, text=white, align=center, font=\footnotesize\bfseries, minimum size=1.85cm] at (0, 0.1) {瘫坐观察者\\ \scriptsize\normalfont\color{Gold!60}仰望天花板};
+    \node[school, draw=Navy, fill=Navy!8] at (0, 2.55) {\textbf{\color{Navy}4.1 工具派（实用主义）}\\[2pt] \scriptsize\color{Slate}人类转型为甲方 · 隐忧：橡皮图章化};
+    \node[school, draw=Forest, fill=ForestBg] at (-4.1, -1.35) {\textbf{\color{Forest}4.2 降临派（技术救赎）}\\[2pt] \scriptsize\color{Slate}恭迎硅基弥赛亚 · 隐忧：机房新祭坛};
+    \node[school, draw=Crimson, fill=CrimsonBg] at (4.1, -1.35) {\textbf{\color{Crimson}4.3 毁灭派（文明守夜）}\\[2pt] \scriptsize\color{Slate}绝对冷漠与软毁灭 · 隐忧：意义空心化};
+  \end{tikzpicture}
+  \caption{后 AI 时代人类文明畅想的三极结构：工具派、降临派与毁灭派。}
+  \label{fig:three-schools}
+\end{figure}
+
+\begin{summarybox}[全书结语：在椅子上仰望星空]
+从第一章的\textbf{核弹}引爆，到第二章的\textbf{椅子}退守，再到第三章的\textbf{眩晕}挣扎，直至第四章彻底接受重力的\textbf{瘫坐}，《震惊瘫坐学》至此完成了对这一代碳基观察者完整心路历程的田野记录。
+
+工具派的务实、降临派的憧憬与毁灭派的警醒，构成了后 AI 时代人类想象力的三个极端顶点。站在当下的历史节点上，没有任何人能够断言，未来的剧本究竟会落入哪一派的预言之中。
+
+但或许，真正值得欣慰的一点在于：即便核弹的当量仍在不断刷新，即便我们赖以自傲的智力壁垒正在一座座坍塌，人类依然在瘫坐的姿态中，保持着追问意义、想象未来、甚至拿自己的渺小开玩笑的能力。\textbf{只要我们还能在惊恐与震撼之余，煞有介事地为自己的狼狈编写出一本《震惊瘫坐学》教材，碳基文明的幽默感与尊严，就还没有真正终结。}
+\end{summarybox}
+
+\subsection*{第四章习题与思考}
+\begin{enumerate}[leftmargin=1.8em, itemsep=5pt]
+  \item \exbadge{流派辨析} 有人认为，4.1 节的“工具派”只是第三章“新工具/新方法”话术的体面延续，本质上依然是一种逃避现实的心理安慰。你是否认同这一批评？如果让你为工具派辩护，你会如何论证“人类欲望与需求”的不可替代性？
+  \item \exbadge{思想史比较} 4.2 节指出，当代“降临派”对超级智能的期待与传统宗教中的弥赛亚救赎叙事存在惊人的同构性。试讨论：将人类文明的终极希望寄托于一个由人类自己造出的“硅基神明”，其中隐含着怎样的逻辑悖论？
+  \item \exbadge{全书总结} 读完《震惊瘫坐学》全书四章后，请诚实评估你此刻在椅子上的倾斜角度，并写下你对后 AI 时代的个人预判：你更愿意成为运筹帷幄的“甲方”、等待救赎的“信徒”，还是冷静观望的“守夜人”？
+\end{enumerate}
+
+% ============================================================
+% 附录 A：第一章核心定理的 Lean 4 形式化验证
+% ============================================================
+\appendix
+\ctexset{
+  chapter = {
+    name = {附录\,},
+    number = \Alph{chapter},
+  }
+}
+
+\chapter{第一章核心定理的 Lean 4 形式化验证}
+\chapsubtitle{Formal Verification of Chapter 1 Core Theorems in Pure Lean 4}
+
+为了呼应第一章~1.2---1.5 节关于“客观无界”“人类认知商偏序集”与“选择公理的诅咒”的严格论述，本附录提供\textbf{定理~1.1（人工智能演化无客观上限性定理）}、\textbf{引理~1.1（保序性与有向性继承）}以及\textbf{定理~1.2（SAGI 存在性、唯一性与全领域饱和定理）}的完整 Lean 4 机器可验证代码。
+
+本段代码\textbf{不依赖 Mathlib 等任何外部数学库}，仅基于 Lean 4 核心内核与选择公理（\texttt{Classical.choice}），从零构造了无上界能力标尺、认知商偏序集（\texttt{Quotient}）以及无需序数理论的佐恩引理证明（Jonathan Lewin, 1991）。
+
+\begin{remarkbox}
+  \textbf{编译提示：} 本源码已通过 \texttt{newunicodechar} 将 Lean 4 数学符号映射为原生 \LaTeX\ 数学字体，无需额外安装等宽数学字体即可直接由 XeLaTeX 编译；如需运行形式化验证，可将下方代码整段复制至 Lean 4 环境或在线沙盒（\texttt{live.lean-lang.org}）中执行。
+\end{remarkbox}
+
+\begin{Verbatim}[fontsize=\footnotesize, frame=leftline, framesep=8pt, framerule=2pt, rulecolor=\color{Navy!40}, numbers=left, numbersep=8pt]
+-- 《震惊瘫坐学》（第一版 · 试用本）第一章形式化验证附录（v3 零报错修正版）
+-- 零 Mathlib 依赖，仅使用 Lean 4 内核与选择公理 (Classical.choice)
+-- 覆盖：定义 1.2–1.5、公理 1.1–1.3、定理 1.1（客观无上限）、引理 1.1（保序与有向性）、
+--       佐恩引理（Lewin 1991 零序数证明）、定理 1.2（SAGI 等价类存在唯一且全领域饱和）
+set_option autoImplicit false
+
+-- ============================================================
+-- 第一部分：通用偏序集与无上界全序标尺（抽象 ℝ）
+-- ============================================================
+
+/-- 通用偏序集 -/
+class Poset (α : Type) where
+  le : α → α → Prop
+  le_refl : ∀ a, le a a
+  le_antisymm : ∀ a b, le a b → le b a → a = b
+  le_trans : ∀ a b c, le a b → le b c → le a c
+
+infixl:50 " ≼ " => Poset.le
+
+def plt {α : Type} [Poset α] (a b : α) : Prop :=
+  a ≼ b ∧ a ≠ b
+
+infixl:50 " ≺ " => plt
+
+theorem plt_irrefl {α : Type} [Poset α] (a : α) : ¬ (a ≺ a) :=
+  fun ⟨_, hne⟩ => hne rfl
+
+theorem plt_trans {α : Type} [Poset α] {a b c : α}
+    (hab : a ≺ b) (hbc : b ≺ c) : a ≺ c := by
+  constructor
+  · exact Poset.le_trans a b c hab.1 hbc.1
+  · intro heq
+    rw [heq] at hab
+    exact hbc.2 (Poset.le_antisymm b c hbc.1 hab.1)
+
+def IsChain {α : Type} [Poset α] (C : α → Prop) : Prop :=
+  ∀ x y, C x → C y → x ≼ y ∨ y ≼ x
+
+def IsUpperBound {α : Type} [Poset α] (C : α → Prop) (u : α) : Prop :=
+  ∀ x, C x → x ≼ u
+
+def IsStrictUpperBound {α : Type} [Poset α] (C : α → Prop) (u : α) : Prop :=
+  ∀ x, C x → x ≺ u
+
+def IsMaximal {α : Type} [Poset α] (m : α) : Prop :=
+  ∀ x, m ≼ x → x = m
+
+def IsGreatest {α : Type} [Poset α] (g : α) : Prop :=
+  ∀ x, x ≼ g
+
+/-- 无上界全序能力标尺（如实数集 ℝ） -/
+class CapScale (R : Type) where
+  le : R → R → Prop
+  le_refl : ∀ x, le x x
+  le_antisymm : ∀ x y, le x y → le y x → x = y
+  le_trans : ∀ x y z, le x y → le y z → le x z
+  le_total : ∀ x y, le x y ∨ le y x
+  exists_gt : ∀ x, ∃ y, le x y ∧ x ≠ y
+
+noncomputable def capMin {R : Type} [CapScale R] (x y : R) : R :=
+  match Classical.propDecidable (CapScale.le x y) with
+  | Decidable.isTrue _ => x
+  | Decidable.isFalse _ => y
+
+theorem capMin_eq_left {R : Type} [CapScale R] {x y : R} (h : CapScale.le x y) :
+    capMin x y = x := by
+  unfold capMin
+  cases Classical.propDecidable (CapScale.le x y) with
+  | isTrue _ => rfl
+  | isFalse hnot => exact False.elim (hnot h)
+
+theorem capMin_eq_right {R : Type} [CapScale R] {x y : R} (h : CapScale.le y x) :
+    capMin x y = y := by
+  unfold capMin
+  cases Classical.propDecidable (CapScale.le x y) with
+  | isFalse _ => rfl
+  | isTrue hxy => exact CapScale.le_antisymm x y hxy h
+
+theorem capMin_le_right {R : Type} [CapScale R] (x y : R) :
+    CapScale.le (capMin x y) y := by
+  cases CapScale.le_total x y with
+  | inl hxy => rw [capMin_eq_left hxy]; exact hxy
+  | inr hyx => rw [capMin_eq_right hyx]; exact CapScale.le_refl y
+
+theorem capMin_mono_left {R : Type} [CapScale R] {x y u : R} (hxy : CapScale.le x y) :
+    CapScale.le (capMin x u) (capMin y u) := by
+  cases CapScale.le_total x u with
+  | inl hxu =>
+    rw [capMin_eq_left hxu]
+    cases CapScale.le_total y u with
+    | inl hyu => rw [capMin_eq_left hyu]; exact hxy
+    | inr huy => rw [capMin_eq_right huy]; exact hxu
+  | inr hux =>
+    rw [capMin_eq_right hux]
+    have huy : CapScale.le u y := CapScale.le_trans u x y hux hxy
+    rw [capMin_eq_right huy]
+    exact CapScale.le_refl u
+
+-- ============================================================
+-- 第二部分：仅凭选择公理，从零手搓佐恩引理（Lewin 1991 证明）
+-- ============================================================
+
+namespace ZornProof
+
+def predSet {α : Type} [Poset α] (A : α → Prop) (a : α) : α → Prop :=
+  fun x => A x ∧ x ≺ a
+
+def IsWellOrdered {α : Type} [Poset α] (A : α → Prop) : Prop :=
+  ∀ S : α → Prop, (∀ x, S x → A x) → (∃ x, S x) →
+    ∃ m, S m ∧ ∀ y, S y → m ≼ y
+
+def Conforming {α : Type} [Poset α] (g : (α → Prop) → α) (A : α → Prop) : Prop :=
+  IsWellOrdered A ∧ ∀ a, A a → a = g (predSet A a)
+
+def IsInitSeg {α : Type} [Poset α] (A B : α → Prop) : Prop :=
+  (∀ x, A x → B x) ∧ ∀ x y, A x → B y → y ≺ x → A y
+
+theorem wellOrdered_isChain {α : Type} [Poset α] {A : α → Prop}
+    (hA : IsWellOrdered A) : IsChain A := by
+  intro x y hx hy
+  let S : α → Prop := fun z => z = x ∨ z = y
+  have hSA : ∀ z, S z → A z := by
+    intro z hz
+    cases hz with
+    | inl h => rw [h]; exact hx
+    | inr h => rw [h]; exact hy
+  cases hA S hSA ⟨x, Or.inl rfl⟩ with
+  | intro m hm =>
+    cases hm.1 with
+    | inl hmx => left; rw [← hmx]; exact hm.2 y (Or.inr rfl)
+    | inr hmy => right; rw [← hmy]; exact hm.2 x (Or.inl rfl)
+
+theorem proper_initSeg_least {α : Type} [Poset α] {g : (α → Prop) → α}
+    {I B : α → Prop} (hB : Conforming g B) (hIB : IsInitSeg I B)
+    (h_proper : ∃ x, B x ∧ ¬ I x) :
+    ∃ b, B b ∧ ¬ I b ∧ predSet B b = I ∧ b = g I := by
+  let S : α → Prop := fun x => B x ∧ ¬ I x
+  cases hB.1 S (fun _ hx => hx.1) h_proper with
+  | intro b hb =>
+    have hBb : B b := hb.1.1
+    have hnotIb : ¬ I b := hb.1.2
+    have h_eq : predSet B b = I := by
+      funext x
+      apply propext
+      constructor
+      · intro hx
+        apply Classical.byContradiction
+        intro hnotIx
+        have hle : b ≼ x := hb.2 x ⟨hx.1, hnotIx⟩
+        exact hx.2.2 (Poset.le_antisymm x b hx.2.1 hle)
+      · intro hIx
+        have hBx : B x := hIB.1 x hIx
+        refine ⟨hBx, ?_⟩
+        cases wellOrdered_isChain hB.1 x b hBx hBb with
+        | inl hxb =>
+          refine ⟨hxb, ?_⟩
+          intro heq
+          rw [heq] at hIx
+          exact hnotIb hIx
+        | inr hbx =>
+          have hne : b ≠ x := by
+            intro heq
+            rw [← heq] at hIx
+            exact hnotIb hIx
+          exact False.elim (hnotIb (hIB.2 x b hIx hBb ⟨hbx, hne⟩))
+    refine ⟨b, hBb, hnotIb, h_eq, ?_⟩
+    rw [← h_eq]
+    exact hB.2 b hBb
+
+theorem conforming_comparable {α : Type} [Poset α] {g : (α → Prop) → α}
+    {A B : α → Prop} (hA : Conforming g A) (hB : Conforming g B) :
+    IsInitSeg A B ∨ IsInitSeg B A := by
+  let I : α → Prop := fun x => A x ∧ B x ∧ predSet A x = predSet B x
+  have hIA : IsInitSeg I A := by
+    constructor
+    · intro x hx; exact hx.1
+    · intro x y hx hAy hyx
+      have hyBx : predSet B x y := by rw [← hx.2.2]; exact ⟨hAy, hyx⟩
+      refine ⟨hAy, hyBx.1, ?_⟩
+      funext z; apply propext; constructor
+      · intro hz
+        have hzBx : predSet B x z := by rw [← hx.2.2]; exact ⟨hz.1, plt_trans hz.2 hyx⟩
+        exact ⟨hzBx.1, hz.2⟩
+      · intro hz
+        have hzAx : predSet A x z := by rw [hx.2.2]; exact ⟨hz.1, plt_trans hz.2 hyx⟩
+        exact ⟨hzAx.1, hz.2⟩
+  have hIB : IsInitSeg I B := by
+    constructor
+    · intro x hx; exact hx.2.1
+    · intro x y hx hBy hyx
+      have hyAx : predSet A x y := by rw [hx.2.2]; exact ⟨hBy, hyx⟩
+      refine ⟨hyAx.1, hBy, ?_⟩
+      funext z; apply propext; constructor
+      · intro hz
+        have hzBx : predSet B x z := by rw [← hx.2.2]; exact ⟨hz.1, plt_trans hz.2 hyx⟩
+        exact ⟨hzBx.1, hz.2⟩
+      · intro hz
+        have hzAx : predSet A x z := by rw [hx.2.2]; exact ⟨hz.1, plt_trans hz.2 hyx⟩
+        exact ⟨hzAx.1, hz.2⟩
+  cases Classical.em (∃ a, A a ∧ ¬ I a) with
+  | inr h_all_A =>
+    left
+    have hAI : A = I := by
+      funext x; apply propext; constructor
+      · intro hAx
+        apply Classical.byContradiction
+        intro hnotIx
+        exact h_all_A ⟨x, hAx, hnotIx⟩
+      · intro hIx; exact hIA.1 x hIx
+    rw [hAI]; exact hIB
+  | inl h_prop_A =>
+    cases Classical.em (∃ b, B b ∧ ¬ I b) with
+    | inr h_all_B =>
+      right
+      have hBI : B = I := by
+        funext x; apply propext; constructor
+        · intro hBx
+          apply Classical.byContradiction
+          intro hnotIx
+          exact h_all_B ⟨x, hBx, hnotIx⟩
+        · intro hIx; exact hIB.1 x hIx
+      rw [hBI]; exact hIA
+    | inl h_prop_B =>
+      exfalso
+      cases proper_initSeg_least hA hIA h_prop_A with
+      | intro a ha =>
+        cases proper_initSeg_least hB hIB h_prop_B with
+        | intro b hb =>
+          have hab : a = b := ha.2.2.2.trans hb.2.2.2.symm
+          have hIa : I a := by
+            refine ⟨ha.1, ?_, ?_⟩
+            · rw [hab]; exact hb.1
+            · rw [ha.2.2.1, hab, hb.2.2.1]
+          exact ha.2.1 hIa
+
+end ZornProof
+
+/-- 佐恩引理（仅由 Classical.choice 导出） -/
+theorem zorn_lemma {α : Type} [Poset α]
+    (h_nonempty : Nonempty α)
+    (h_chain_ub : ∀ C : α → Prop, IsChain C → ∃ u, IsUpperBound C u) :
+    ∃ m : α, IsMaximal m := by
+  apply Classical.byContradiction
+  intro h_no_max
+  have h_step : ∀ x : α, ∃ y : α, x ≺ y := by
+    intro x
+    apply Classical.byContradiction
+    intro h_not_ex
+    apply h_no_max
+    refine ⟨x, ?_⟩
+    intro y hxy
+    apply Classical.byContradiction
+    intro hne
+    apply h_not_ex
+    exact ⟨y, hxy, fun h => hne h.symm⟩
+  have h_strict_ub : ∀ C : α → Prop, IsChain C → ∃ u : α, IsStrictUpperBound C u := by
+    intro C hC
+    cases h_chain_ub C hC with
+    | intro u hu =>
+      cases h_step u with
+      | intro v hv =>
+        refine ⟨v, ?_⟩
+        intro x hx
+        have hxu : x ≼ u := hu x hx
+        constructor
+        · exact Poset.le_trans x u v hxu hv.1
+        · intro heq
+          rw [heq] at hxu
+          exact hv.2 (Poset.le_antisymm u v hv.1 hxu)
+  have h_exists_g : ∀ C : α → Prop, ∃ u : α, IsChain C → IsStrictUpperBound C u := by
+    intro C
+    cases Classical.em (IsChain C) with
+    | inl hC =>
+      cases h_strict_ub C hC with
+      | intro u hu => exact ⟨u, fun _ => hu⟩
+    | inr hnotC =>
+      exact ⟨Classical.choice h_nonempty, fun hC => False.elim (hnotC hC)⟩
+  let g : (α → Prop) → α := fun C => Classical.choose (h_exists_g C)
+  have hg : ∀ C : α → Prop, IsChain C → IsStrictUpperBound C (g C) :=
+    fun C hC => Classical.choose_spec (h_exists_g C) hC
+  let U : α → Prop := fun x => ∃ A, ZornProof.Conforming g A ∧ A x
+  have h_init_U : ∀ A, ZornProof.Conforming g A → ZornProof.IsInitSeg A U := by
+    intro A hA
+    constructor
+    · intro x hx; exact ⟨A, hA, hx⟩
+    · intro x y hx hy hyx
+      cases hy with
+      | intro B hB =>
+        cases ZornProof.conforming_comparable hA hB.1 with
+        | inl hAB => exact hAB.2 x y hx hB.2 hyx
+        | inr hBA => exact hBA.1 y hB.2
+  have hU_wo : ZornProof.IsWellOrdered U := by
+    intro S hSU hSne
+    cases hSne with
+    | intro x0 hx0 =>
+      cases hSU x0 hx0 with
+      | intro A hA =>
+        let SA : α → Prop := fun z => S z ∧ A z
+        cases hA.1.1 SA (fun _ hz => hz.2) ⟨x0, hx0, hA.2⟩ with
+        | intro m hm =>
+          refine ⟨m, hm.1.1, ?_⟩
+          intro y hyS
+          cases hSU y hyS with
+          | intro B hB =>
+            cases ZornProof.conforming_comparable hA.1 hB.1 with
+            | inr hBA => exact hm.2 y ⟨hyS, hBA.1 y hB.2⟩
+            | inl hAB =>
+              cases ZornProof.wellOrdered_isChain hB.1.1 m y (hAB.1 m hm.1.2) hB.2 with
+              | inl hmy => exact hmy
+              | inr hym =>
+                cases Classical.em (y = m) with
+                | inl heq => rw [heq]; exact Poset.le_refl m
+                | inr hne =>
+                  have hyA : A y := hAB.2 m y hm.1.2 hB.2 ⟨hym, hne⟩
+                  exact hm.2 y ⟨hyS, hyA⟩
+  have hU_conf : ZornProof.Conforming g U := by
+    refine ⟨hU_wo, ?_⟩
+    intro x hx
+    cases hx with
+    | intro A hA =>
+      have h_seg := h_init_U A hA.1
+      have h_pred : ZornProof.predSet U x = ZornProof.predSet A x := by
+        funext y; apply propext; constructor
+        · intro hy; exact ⟨h_seg.2 x y hA.2 hy.1 hy.2, hy.2⟩
+        · intro hy; exact ⟨h_seg.1 y hy.1, hy.2⟩
+      rw [h_pred]
+      exact hA.1.2 x hA.2
+  have hU_chain : IsChain U := ZornProof.wellOrdered_isChain hU_wo
+  let u_star : α := g U
+  have hu_ub : IsStrictUpperBound U u_star := hg U hU_chain
+  have hu_not_in_U : ¬ U u_star := fun h => plt_irrefl u_star (hu_ub u_star h)
+  let U' : α → Prop := fun x => U x ∨ x = u_star
+  have hU'_wo : ZornProof.IsWellOrdered U' := by
+    intro S hSU' hSne
+    cases Classical.em (∃ x, S x ∧ U x) with
+    | inl h_in_U =>
+      let SU : α → Prop := fun x => S x ∧ U x
+      cases hU_wo SU (fun _ hx => hx.2) h_in_U with
+      | intro m hm =>
+        refine ⟨m, hm.1.1, ?_⟩
+        intro y hyS
+        cases hSU' y hyS with
+        | inl hyU => exact hm.2 y ⟨hyS, hyU⟩
+        | inr hy_eq => rw [hy_eq]; exact (hu_ub m hm.1.2).1
+    | inr h_not_in_U =>
+      cases hSne with
+      | intro x0 hx0 =>
+        have hx0_eq : x0 = u_star := by
+          cases hSU' x0 hx0 with
+          | inl h => exact False.elim (h_not_in_U ⟨x0, hx0, h⟩)
+          | inr h => exact h
+        refine ⟨u_star, ?_, ?_⟩
+        · rw [← hx0_eq]; exact hx0
+        · intro y hyS
+          have hy_eq : y = u_star := by
+            cases hSU' y hyS with
+            | inl h => exact False.elim (h_not_in_U ⟨y, hyS, h⟩)
+            | inr h => exact h
+          rw [hy_eq]
+          exact Poset.le_refl u_star
+  have hU'_conf : ZornProof.Conforming g U' := by
+    refine ⟨hU'_wo, ?_⟩
+    intro x hx
+    cases hx with
+    | inl hxU =>
+      have h_pred : ZornProof.predSet U' x = ZornProof.predSet U x := by
+        funext y; apply propext; constructor
+        · intro hy
+          cases hy.1 with
+          | inl hyU => exact ⟨hyU, hy.2⟩
+          | inr hy_eq =>
+            rw [hy_eq] at hy
+            exact False.elim (plt_irrefl x (plt_trans (hu_ub x hxU) hy.2))
+        · intro hy; exact ⟨Or.inl hy.1, hy.2⟩
+      rw [h_pred]
+      exact hU_conf.2 x hxU
+    | inr hx_eq =>
+      rw [hx_eq]
+      have h_pred : ZornProof.predSet U' u_star = U := by
+        funext y; apply propext; constructor
+        · intro hy
+          cases hy.1 with
+          | inl hyU => exact hyU
+          | inr hy_eq =>
+            rw [hy_eq] at hy
+            exact False.elim (plt_irrefl u_star hy.2)
+        · intro hyU; exact ⟨Or.inl hyU, hu_ub y hyU⟩
+      exact congrArg g h_pred.symm
+  exact hu_not_in_U ⟨U', hU'_conf, Or.inr rfl⟩
+
+-- ============================================================
+-- 第三部分：瘫坐偏序、认知商偏序集与核心定理（1.2–1.3 节）
+-- ============================================================
+
+section ShockSlumpingTheory
+
+variable {M K R : Type} [CapScale R]
+
+/-- 定义 1.2：客观能力序 A ≼_obj B ⇔ ∀ k, c k A ≤ c k B -/
+def objLe (c : K → M → R) (A B : M) : Prop :=
+  ∀ k : K, CapScale.le (c k A) (c k B)
+
+/-- 客观偏序集实例（在客观能力剖面外延相等的约定下） -/
+@[instance_reducible]
+def mkObjPoset (c : K → M → R)
+    (h_ext : ∀ A B, (∀ k, c k A = c k B) → A = B) : Poset M where
+  le := objLe c
+  le_refl := fun A k => CapScale.le_refl (c k A)
+  le_antisymm := fun A B hAB hBA =>
+    h_ext A B (fun k => CapScale.le_antisymm (c k A) (c k B) (hAB k) (hBA k))
+  le_trans := fun A B C hAB hBC k =>
+    CapScale.le_trans (c k A) (c k B) (c k C) (hAB k) (hBC k)
+
+/-- 定理 1.1（人工智能演化无客观上限性定理）：
+    在公理 1.1（无限发展）与公理 1.2（模型融合）下，(ℳ, ≼) 不存在极大元 -/
+theorem no_objective_maximal
+    (c : K → M → R)
+    (h_ext : ∀ A B, (∀ k, c k A = c k B) → A = B)
+    (hK : Nonempty K)
+    -- 公理 1.1（无限发展公理）
+    (ax_unbounded : ∀ (k : K) (u : R), ∃ A : M, CapScale.le u (c k A))
+    -- 公理 1.2（模型融合公理）
+    (ax_fusion : ∀ A B : M, ∃ C : M, objLe c A C ∧ objLe c B C) :
+    letI : Poset M := mkObjPoset c h_ext
+    ¬ ∃ m : M, IsMaximal m := by
+  letI : Poset M := mkObjPoset c h_ext
+  intro h_ex
+  cases h_ex with
+  | intro m hm =>
+    have k0 : K := Classical.choice hK
+    cases CapScale.exists_gt (c k0 m) with
+    | intro u hu =>
+      cases ax_unbounded k0 u with
+      | intro A hA =>
+        cases ax_fusion m A with
+        | intro C hC =>
+          have hCm : C = m := hm C hC.1
+          have h_le_C : CapScale.le u (c k0 C) :=
+            CapScale.le_trans u (c k0 A) (c k0 C) hA (hC.2 k0)
+          rw [hCm] at h_le_C
+          exact hu.2 (CapScale.le_antisymm (c k0 m) u hu.1 h_le_C)
+
+/-- 定义 1.3：人类拉平函数 φ_k(A) = min{c_k(A), U_k} -/
+noncomputable def phi (c : K → M → R) (U : K → R) (k : K) (A : M) : R :=
+  capMin (c k A) (U k)
+
+/-- 定义 1.3：人类认知预序 A ≲_H B ⇔ ∀ k, φ_k(A) ≤ φ_k(B) -/
+def cogLe (c : K → M → R) (U : K → R) (A B : M) : Prop :=
+  ∀ k : K, CapScale.le (phi c U k A) (phi c U k B)
+
+/-- 定义 1.4：人类认知等价关系 A ∼_H B ⇔ ∀ k, φ_k(A) = φ_k(B) -/
+def cogEquiv (c : K → M → R) (U : K → R) (A B : M) : Prop :=
+  ∀ k : K, phi c U k A = phi c U k B
+
+def cogSetoid (c : K → M → R) (U : K → R) : Setoid M where
+  r := cogEquiv c U
+  iseqv := {
+    refl := fun _ _ => rfl
+    symm := fun h k => (h k).symm
+    trans := fun h1 h2 k => (h1 k).trans (h2 k)
+  }
+
+/-- 人类认知商集 M̄ = ℳ / ∼_H -/
+abbrev CogQuot (c : K → M → R) (U : K → R) : Type :=
+  Quotient (cogSetoid c U)
+
+/-- 商集上的诱导偏序 ≼_H -/
+def cogQuotLe (c : K → M → R) (U : K → R) :
+    CogQuot c U → CogQuot c U → Prop :=
+  Quotient.lift₂ (cogLe c U) (by
+    intro a1 b1 a2 b2 ha hb
+    apply propext
+    constructor
+    · intro h k
+      rw [← ha k, ← hb k]
+      exact h k
+    · intro h k
+      rw [ha k, hb k]
+      exact h k)
+
+/-- 人类认知商偏序集 (M̄, ≼_H) -/
+@[instance_reducible]
+def mkCogPoset (c : K → M → R) (U : K → R) : Poset (CogQuot c U) where
+  le := cogQuotLe c U
+  le_refl := by
+    intro q
+    refine Quotient.inductionOn q (fun A k => CapScale.le_refl (phi c U k A))
+  le_antisymm := by
+    intro q1 q2
+    refine Quotient.inductionOn₂ q1 q2 (fun A B hAB hBA => ?_)
+    apply Quotient.sound
+    intro k
+    exact CapScale.le_antisymm (phi c U k A) (phi c U k B) (hAB k) (hBA k)
+  le_trans := by
+    intro q1 q2 q3
+    refine Quotient.inductionOn₃ q1 q2 q3 (fun A B C hAB hBC k => ?_)
+    exact CapScale.le_trans (phi c U k A) (phi c U k B) (phi c U k C) (hAB k) (hBC k)
+
+/-- 引理 1.1（客观序到认知序的保序性）：A ≼ B → [A] ≼_H [B] -/
+theorem obj_le_implies_cog_le (c : K → M → R) (U : K → R) {A B : M}
+    (h : objLe c A B) :
+    letI : Poset (CogQuot c U) := mkCogPoset c U
+    (Quotient.mk (cogSetoid c U) A) ≼ (Quotient.mk (cogSetoid c U) B) := by
+  intro k
+  exact capMin_mono_left (h k)
+
+/-- 引理 1.1（有向性继承）：商偏序集 (M̄, ≼_H) 为有向偏序集 -/
+theorem cogQuot_directed (c : K → M → R) (U : K → R)
+    (ax_fusion : ∀ A B : M, ∃ C : M, objLe c A C ∧ objLe c B C) :
+    letI : Poset (CogQuot c U) := mkCogPoset c U
+    ∀ q1 q2 : CogQuot c U, ∃ q3 : CogQuot c U, q1 ≼ q3 ∧ q2 ≼ q3 := by
+  letI : Poset (CogQuot c U) := mkCogPoset c U
+  intro q1 q2
+  refine Quotient.inductionOn₂ q1 q2 (fun A B => ?_)
+  cases ax_fusion A B with
+  | intro C hC =>
+    exact ⟨Quotient.mk (cogSetoid c U) C,
+      obj_le_implies_cog_le c U hC.1,
+      obj_le_implies_cog_le c U hC.2⟩
+
+/-- 定理 1.2（SAGI 存在性、唯一性与全领域饱和定理）：
+    在公理 1.1、1.2、1.3 下，(M̄, ≼_H) 存在唯一全局最大元 [M*]，
+    且其任意代表模型 M* 在所有领域 k 上均满足 φ_k(M*) = U_k（即 U_k ≤ c_k(M*)） -/
+theorem SAGI_exists_unique_and_saturated
+    (c : K → M → R) (U : K → R)
+    (hK : Nonempty K)
+    -- 公理 1.1（无限发展公理）
+    (ax_unbounded : ∀ (k : K) (u : R), ∃ A : M, CapScale.le u (c k A))
+    -- 公理 1.2（模型融合公理）
+    (ax_fusion : ∀ A B : M, ∃ C : M, objLe c A C ∧ objLe c B C)
+    -- 公理 1.3（技术累积公理 / 链上界可达公理）
+    (ax_accum : letI : Poset (CogQuot c U) := mkCogPoset c U
+      ∀ C : CogQuot c U → Prop, IsChain C → ∃ W : CogQuot c U, IsUpperBound C W) :
+    letI : Poset (CogQuot c U) := mkCogPoset c U
+    ∃ q_star : CogQuot c U,
+      IsGreatest q_star ∧
+      (∀ q' : CogQuot c U, IsGreatest q' → q' = q_star) ∧
+      (∀ M_star : M, Quotient.mk (cogSetoid c U) M_star = q_star →
+        ∀ k : K, phi c U k M_star = U k ∧ CapScale.le (U k) (c k M_star)) := by
+  letI : Poset (CogQuot c U) := mkCogPoset c U
+  -- 由公理 1.1 与 K 非空，得出 M̄ 非空
+  have hM_ne : Nonempty M := by
+    have k0 : K := Classical.choice hK
+    cases ax_unbounded k0 (U k0) with
+    | intro A0 _ => exact ⟨A0⟩
+  have hQ_ne : Nonempty (CogQuot c U) :=
+    ⟨Quotient.mk (cogSetoid c U) (Classical.choice hM_ne)⟩
+  -- 1. 由公理 1.3 与佐恩引理，存在极大元 q_star
+  cases zorn_lemma hQ_ne ax_accum with
+  | intro q_star h_max =>
+    -- 2. 由引理 1.1（有向性继承），q_star 为全局最大元
+    have h_greatest : IsGreatest q_star := by
+      intro q
+      cases cogQuot_directed c U ax_fusion q_star q with
+      | intro qc hqc =>
+        have h_eq : qc = q_star := h_max qc hqc.1
+        rw [← h_eq]
+        exact hqc.2
+    -- 3. 等价类唯一性与全领域认知饱和性
+    refine ⟨q_star, h_greatest, ?_, ?_⟩
+    · intro q' hq'
+      exact Poset.le_antisymm q' q_star (h_greatest q') (hq' q_star)
+    · intro M_star hM_eq k
+      cases ax_unbounded k (U k) with
+      | intro Ak hAk =>
+        have h_phi_Ak : phi c U k Ak = U k := capMin_eq_right hAk
+        have h_le : (Quotient.mk (cogSetoid c U) Ak) ≼ (Quotient.mk (cogSetoid c U) M_star) := by
+          rw [hM_eq]
+          exact h_greatest (Quotient.mk (cogSetoid c U) Ak)
+        have h_uk_le_phi : CapScale.le (U k) (phi c U k M_star) := by
+          rw [← h_phi_Ak]
+          exact h_le k
+        have h_phi_le_uk : CapScale.le (phi c U k M_star) (U k) :=
+          capMin_le_right (c k M_star) (U k)
+        have h_phi_eq : phi c U k M_star = U k :=
+          CapScale.le_antisymm (phi c U k M_star) (U k) h_phi_le_uk h_uk_le_phi
+        constructor
+        · exact h_phi_eq
+        · cases CapScale.le_total (c k M_star) (U k) with
+          | inr h_ge => exact h_ge
+          | inl h_le_ck =>
+            have h_min_l : phi c U k M_star = c k M_star := capMin_eq_left h_le_ck
+            rw [h_min_l] at h_phi_eq
+            rw [h_phi_eq]
+            exact CapScale.le_refl (U k)
+
+end ShockSlumpingTheory
+
+-- 行为艺术终极检验：查看两条核心定理依赖的底层公理
+#print axioms no_objective_maximal
+#print axioms SAGI_exists_unique_and_saturated
+\end{Verbatim}
+
+\end{document}
